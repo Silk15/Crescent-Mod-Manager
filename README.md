@@ -11,7 +11,7 @@ A lightweight mod manager capable of working with (almost) any game on Nexus Mod
   - Navigate to `System\Advanced` and scroll down to `For Developers`
   - Turn **Developer Mode** on and accept the prompt
   
-- Download the latest release [here](https://github.com/Silk15/Crescent-Mod-Manager/releases/tag/MainFiles) and extract it somewhere on your PC.
+- Download the latest release [here](https://github.com/Silk15/Crescent-Mod-Manager/releases/latest) and extract it somewhere on your PC.
 - Launch Crescent
 - Press the `+` on the game(s) you'd like to install
  
