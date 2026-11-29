@@ -696,7 +696,7 @@ namespace Crescent.UI.Controls.Tabs
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
         }
 
@@ -760,7 +760,7 @@ namespace Crescent.UI.Controls.Tabs
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
                 statusBlock.IsVisible = true;
                 statusBlock.Text = "Failed to load mods from Nexus Mods.";
             }
@@ -805,7 +805,7 @@ namespace Crescent.UI.Controls.Tabs
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
             finally
             {

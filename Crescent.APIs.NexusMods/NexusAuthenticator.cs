@@ -72,7 +72,7 @@ namespace Crescent.APIs.NexusMods
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex.ToString());
+                    Logger.Exception(ex);
                 }
             }
         }

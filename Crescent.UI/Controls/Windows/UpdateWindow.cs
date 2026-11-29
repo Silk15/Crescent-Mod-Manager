@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Crescent.UI.Controls;
 using Crescent.UI.Controls.Toasts;
 using Crescent.Versioning;
+
 using Version = Crescent.Versioning.Version;
 
 namespace Crescent.UI.Windows
@@ -53,7 +54,7 @@ namespace Crescent.UI.Windows
             };
             Grid.SetRow(headerBlock, 0);
 
-            string subtitleText = isPostUpdate ? $"Successfully updated from {VersionTracker.Instance.previousVersion} to {version.version}" : $"You are currently using {Runtime.Version}";
+            string subtitleText = isPostUpdate ? $"Successfully updated from {VersionTracker.Instance.previousVersion} to {version.version}" : $"You are currently using {Runtime.Current.Version}";
             TextBlock subtitleBlock = new()
             {
                 Text = subtitleText,

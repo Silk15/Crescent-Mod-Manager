@@ -63,13 +63,13 @@ namespace Crescent.UI.Controls.Sidebar
         protected override void OnPointerEntered(PointerEventArgs evt)
         {
             base.OnPointerEntered(evt);
-            RenderTransform = TransformOperations.Parse($"scale({HoverScale}, 1.0)");
+            RenderTransform = new ScaleTransform(HoverScale, 1.0);
         }
 
         protected override void OnPointerExited(PointerEventArgs evt)
         {
             base.OnPointerExited(evt);
-            RenderTransform = TransformOperations.Parse("scale(1.0, 1.0)");
+            RenderTransform = new ScaleTransform(1.0, 1.0);
         }
 
         protected override void OnPointerPressed(PointerPressedEventArgs evt)
@@ -77,7 +77,7 @@ namespace Crescent.UI.Controls.Sidebar
             base.OnPointerPressed(evt);
             if (evt.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             {
-                RenderTransform = TransformOperations.Parse($"scale({PressedScale}, 1.0)");
+                RenderTransform = new ScaleTransform(PressedScale, 1.0);
                 BorderThickness = new Thickness(1, 1, 1, 0);
             }
         }
@@ -88,7 +88,7 @@ namespace Crescent.UI.Controls.Sidebar
             if (evt.InitialPressMouseButton == MouseButton.Left)
             {
                 float value = IsPointerOver ? HoverScale : 1.0f;
-                RenderTransform = TransformOperations.Parse($"scale({value}, 1.0)");
+                RenderTransform = new ScaleTransform(value, 1.0);
                 BorderThickness = new Thickness(0);
             }
         }

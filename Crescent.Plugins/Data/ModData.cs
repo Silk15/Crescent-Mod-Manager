@@ -226,8 +226,7 @@ namespace Crescent.Plugins
                 archiveDirectory
             };
 
-            Logger.Log($"Deleting {modName}...");
-
+            Logger.Log($"Deleting {DisplayName}...", false);
             if (!string.IsNullOrEmpty(filePath))
             {
                 TryDeleteFile(filePath);
@@ -237,11 +236,9 @@ namespace Crescent.Plugins
             foreach (string baseDirectory in searchDirectories)
             {
                 if (!Directory.Exists(baseDirectory)) continue;
-
                 foreach (string candidate in candidateNames)
                 {
                     if (string.IsNullOrEmpty(candidate)) continue;
-
                     string targetPath = Path.Combine(baseDirectory, candidate);
                     TryDeleteDirectory(targetPath);
                     TryDeleteFile(targetPath);
@@ -263,11 +260,11 @@ namespace Crescent.Plugins
                 if (!File.Exists(path)) return;
                 File.SetAttributes(path, FileAttributes.Normal);
                 File.Delete(path);
-                Logger.Log($"  Deleted file: {Path.GetFileName(path)}");
+                Logger.Log($"  Deleted file:      [{Path.GetFileName(path)}]", false);
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
         }
 
@@ -281,11 +278,11 @@ namespace Crescent.Plugins
                     File.SetAttributes(allFiles[index], FileAttributes.Normal);
 
                 Directory.Delete(path, true);
-                Logger.Log($"  Deleted directory: {Path.GetFileName(path)}");
+                Logger.Log($"  Deleted directory: [{Path.GetFileName(path)}]", false);
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
         }
 
@@ -320,7 +317,7 @@ namespace Crescent.Plugins
             catch (Exception exception)
             {
                 update.hasValidNexusData = false;
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
         }
 

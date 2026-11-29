@@ -26,7 +26,7 @@ namespace Crescent.Plugins
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error(exception.ToString());
+                    Logger.Exception(exception);
                 }
             }
 
@@ -78,7 +78,7 @@ namespace Crescent.Plugins
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
 
             if (!loadedAny)

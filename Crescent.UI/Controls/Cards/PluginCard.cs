@@ -15,14 +15,14 @@ namespace Crescent.UI.Controls
     public class PluginCard : Card
     {
         public Button? actionButton;
-        public ThemeImage? glowImage;
+        public Image? glowImage;
         public Border? playtimeBadge;
         public Rotate3DTransform rotateTransform;
         public ScaleTransform scaleTransform;
         public Border? shineOverlay;
         public TranslateTransform translateTransform;
-        public PluginData pluginData;
-        
+        public PluginData? pluginData;
+
         public event Action<PluginCard> onClick;
         public event Action<PluginCard> onActionClick;
 
@@ -34,7 +34,7 @@ namespace Crescent.UI.Controls
             {
                 ClipToBounds = false
             };
-            
+
             try
             {
                 rootGrid.Children.Add(GetGlow());
@@ -44,7 +44,7 @@ namespace Crescent.UI.Controls
             }
             catch (Exception ex)
             {
-                Logger.Error(ex.ToString());
+                Logger.Exception(ex);
             }
 
             Child = rootGrid;
@@ -62,34 +62,29 @@ namespace Crescent.UI.Controls
             try
             {
                 if (remotePlugin.pluginBytes != null && !string.IsNullOrEmpty(remotePlugin.posterPath))
-                    using (MemoryStream stream = new(remotePlugin.pluginBytes))
-                    {
-                        using (ZipArchive archive = new(stream, ZipArchiveMode.Read))
-                        {
-                            string targetPoster = remotePlugin.posterPath.Replace("\\", "/");
-                            ZipArchiveEntry? entry = archive.Entries.FirstOrDefault(e => e.FullName.Replace("\\", "/").EndsWith(targetPoster, StringComparison.OrdinalIgnoreCase) || e.Name.Equals(Path.GetFileName(targetPoster), StringComparison.OrdinalIgnoreCase));
-                            if (entry != null)
-                            {
-                                using (Stream entryStream = entry.Open())
-                                {
-                                    using (MemoryStream memoryStream = new())
-                                    {
-                                        entryStream.CopyTo(memoryStream);
-                                        memoryStream.Position = 0;
-                                        bitmap = new Bitmap(memoryStream);
-                                    }
-                                }
-                            }
-                        }
-                    }
+                {
+                    using MemoryStream stream = new(remotePlugin.pluginBytes);
+                    using ZipArchive archive = new(stream, ZipArchiveMode.Read);
+                    string targetPoster = remotePlugin.posterPath.Replace("\\", "/");
+                    ZipArchiveEntry? entry = archive.Entries.FirstOrDefault(e => e.FullName.Replace("\\", "/").EndsWith(targetPoster, StringComparison.OrdinalIgnoreCase) || e.Name.Equals(Path.GetFileName(targetPoster), StringComparison.OrdinalIgnoreCase));
 
-                rootGrid.Children.Add(GetGlow());
-                rootGrid.Children.Add(GetPoster());
+                    if (entry != null)
+                    {
+                        using Stream entryStream = entry.Open();
+                        using MemoryStream memoryStream = new();
+                        entryStream.CopyTo(memoryStream);
+                        memoryStream.Position = 0;
+                        bitmap = new Bitmap(memoryStream);
+                    }
+                }
+
+                rootGrid.Children.Add(GetGlow(bitmap));
+                rootGrid.Children.Add(GetPoster(bitmap));
                 rootGrid.Children.Add(GetActionButton("+"));
             }
             catch (Exception ex)
             {
-                Logger.Error(ex.ToString());
+                Logger.Exception(ex);
             }
 
             Child = rootGrid;
@@ -116,8 +111,7 @@ namespace Crescent.UI.Controls
                 {
                     new DoubleTransition
                     {
-                        Property = Rotate3DTransform.AngleXProperty,
-                        Duration = TimeSpan.FromMilliseconds(160)
+                        Property = Rotate3DTransform.AngleXProperty, Duration = TimeSpan.FromMilliseconds(160)
                     }
                 }
             };
@@ -130,13 +124,11 @@ namespace Crescent.UI.Controls
                 {
                     new DoubleTransition
                     {
-                        Property = ScaleTransform.ScaleXProperty,
-                        Duration = TimeSpan.FromMilliseconds(160)
+                        Property = ScaleTransform.ScaleXProperty, Duration = TimeSpan.FromMilliseconds(160)
                     },
                     new DoubleTransition
                     {
-                        Property = ScaleTransform.ScaleYProperty,
-                        Duration = TimeSpan.FromMilliseconds(160)
+                        Property = ScaleTransform.ScaleYProperty, Duration = TimeSpan.FromMilliseconds(160)
                     }
                 }
             };
@@ -149,8 +141,7 @@ namespace Crescent.UI.Controls
                 {
                     new DoubleTransition
                     {
-                        Property = TranslateTransform.YProperty,
-                        Duration = TimeSpan.FromMilliseconds(160)
+                        Property = TranslateTransform.YProperty, Duration = TimeSpan.FromMilliseconds(160)
                     }
                 }
             };
@@ -159,9 +150,7 @@ namespace Crescent.UI.Controls
             {
                 Children =
                 {
-                    rotateTransform,
-                    scaleTransform,
-                    translateTransform
+                    rotateTransform, scaleTransform, translateTransform
                 }
             };
 
@@ -171,7 +160,7 @@ namespace Crescent.UI.Controls
             PointerReleased += StopPress;
         }
 
-        public Border GetPoster()
+        public Border GetPoster(Bitmap? remoteBitmap = null)
         {
             Border imageCoverBorder = new()
             {
@@ -183,7 +172,15 @@ namespace Crescent.UI.Controls
             };
 
             Grid posterGrid = new();
-            posterGrid.Children.Add(new ThemeImage(pluginData, theme => theme.GetPosterName()));
+            Image posterImage = pluginData != null
+                ? new ThemeImage(pluginData, theme => theme.GetPosterName())
+                : new Image
+                {
+                    Source = remoteBitmap, Stretch = Stretch.UniformToFill
+                };
+
+            posterGrid.Children.Add(posterImage);
+
             shineOverlay = new Border
             {
                 Background = new LinearGradientBrush
@@ -199,15 +196,13 @@ namespace Crescent.UI.Controls
                         new GradientStop(Color.FromArgb(0, 255, 255, 255), 1.0)
                     }
                 },
-
                 Opacity = 0.0,
                 IsHitTestVisible = false,
                 Transitions = new Transitions
                 {
                     new DoubleTransition
                     {
-                        Property = OpacityProperty,
-                        Duration = TimeSpan.FromMilliseconds(160)
+                        Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(160)
                     }
                 }
             };
@@ -217,27 +212,30 @@ namespace Crescent.UI.Controls
             return imageCoverBorder;
         }
 
-        public ThemeImage GetGlow()
+        public Image GetGlow(Bitmap? remoteBitmap = null)
         {
-            glowImage = new ThemeImage(pluginData, theme => theme.GetPosterName())
-            {
-                Width = 200,
-                Height = 300,
-                Stretch = Stretch.UniformToFill,
-                Opacity = 0.0,
-                Effect = new BlurEffect
+            glowImage = pluginData != null
+                ? new ThemeImage(pluginData, theme => theme.GetPosterName())
+                : new Image
                 {
-                    Radius = 40
-                },
+                    Source = remoteBitmap
+                };
 
-                RenderTransform = TransformOperations.Parse("translateY(12px) scale(1.02)"),
-                Transitions = new Transitions
+            glowImage.Width = 200;
+            glowImage.Height = 300;
+            glowImage.Stretch = Stretch.UniformToFill;
+            glowImage.Opacity = 0.0;
+            glowImage.Effect = new BlurEffect
+            {
+                Radius = 40
+            };
+
+            glowImage.RenderTransform = TransformOperations.Parse("translateY(12px) scale(1.02)");
+            glowImage.Transitions = new Transitions
+            {
+                new DoubleTransition
                 {
-                    new DoubleTransition
-                    {
-                        Property = OpacityProperty,
-                        Duration = TimeSpan.FromSeconds(0.4)
-                    }
+                    Property = OpacityProperty, Duration = TimeSpan.FromSeconds(0.4)
                 }
             };
 
@@ -260,8 +258,7 @@ namespace Crescent.UI.Controls
                 {
                     new TransformOperationsTransition
                     {
-                        Property = RenderTransformProperty,
-                        Duration = TimeSpan.FromMilliseconds(160)
+                        Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(160)
                     }
                 }
             };
@@ -305,7 +302,7 @@ namespace Crescent.UI.Controls
             Background = Colors.Hover;
             if (glowImage != null) glowImage.Opacity = 0.35;
             if (shineOverlay != null) shineOverlay.Opacity = 0.4;
-            if (playtimeBadge != null) playtimeBadge.RenderTransform = TransformOperations.Parse("translateY(-4px)");
+            if (playtimeBadge != null) playtimeBadge.RenderTransform = new TranslateTransform(0, -4);
         }
 
         public void StopHover(object? trigger, PointerEventArgs eventArgs)
@@ -318,7 +315,7 @@ namespace Crescent.UI.Controls
             Background = Colors.Button;
             if (glowImage != null) glowImage.Opacity = 0.0;
             if (shineOverlay != null) shineOverlay.Opacity = 0.0;
-            if (playtimeBadge != null) playtimeBadge.RenderTransform = TransformOperations.Parse("translateY(0px)");
+            if (playtimeBadge != null) playtimeBadge.RenderTransform = new TranslateTransform(0, 0);
         }
 
         private void StartPress(object? sender, PointerPressedEventArgs eventArgs)
@@ -331,7 +328,7 @@ namespace Crescent.UI.Controls
                 translateTransform.Y = -4;
 
                 Background = Colors.Click;
-                if (playtimeBadge != null) playtimeBadge.RenderTransform = TransformOperations.Parse("translateY(-1px)");
+                if (playtimeBadge != null) playtimeBadge.RenderTransform = new TranslateTransform(0, -1);
             }
         }
 
@@ -355,7 +352,7 @@ namespace Crescent.UI.Controls
                 }
 
                 Background = IsPointerOver ? Colors.Hover : Colors.Button;
-                if (playtimeBadge != null) playtimeBadge.RenderTransform = TransformOperations.Parse(IsPointerOver ? "translateY(-4px)" : "translateY(0px)");
+                if (playtimeBadge != null) playtimeBadge.RenderTransform = new TranslateTransform(0, IsPointerOver ? -4 : 0);
                 if (IsPointerOver) onClick?.Invoke(this);
             }
         }

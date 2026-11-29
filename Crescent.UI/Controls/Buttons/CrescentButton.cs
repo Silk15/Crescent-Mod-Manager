@@ -56,20 +56,20 @@ namespace Crescent.UI.Controls
             ButtonStyle.Custom => CustomColor,
             _ => Colors.Button
         };
-
+        
         #region Button Events
 
         protected override void OnPointerEntered(PointerEventArgs evt)
         {
             base.OnPointerEntered(evt);
-            if (Scale) RenderTransform = TransformOperations.Parse($"scale({HoverScale})");
+            if (Scale) RenderTransform = new ScaleTransform(HoverScale, HoverScale);
             Background = Colors.Hover;
         }
 
         protected override void OnPointerExited(PointerEventArgs evt)
         {
             base.OnPointerExited(evt);
-            if (Scale) RenderTransform = TransformOperations.Parse("scale(1.0)");
+            if (Scale) RenderTransform = new ScaleTransform(1.0, 1.0);
             Background = GetBackground();
         }
 
@@ -78,7 +78,7 @@ namespace Crescent.UI.Controls
             base.OnPointerPressed(evt);
             if (evt.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             {
-                if (Scale) RenderTransform = TransformOperations.Parse($"scale({PressedScale})");
+                if (Scale) RenderTransform = new ScaleTransform(PressedScale, PressedScale);
                 Background = Colors.Click;
 
                 if (ButtonStyle == ButtonStyle.Translucent) 
@@ -92,16 +92,16 @@ namespace Crescent.UI.Controls
             if (evt.InitialPressMouseButton == MouseButton.Left)
             {
                 float value = IsPointerOver ? HoverScale : 1.0f;
-                if (Scale) RenderTransform = TransformOperations.Parse($"scale({value})");
+                if (Scale) RenderTransform = new ScaleTransform(value, value);
                 Background = IsPointerOver ? Colors.Hover : null;
 
                 if (ButtonStyle == ButtonStyle.Translucent) 
                     BorderThickness = new Thickness(0);
             }
-            
+    
             if (IsPointerOver) onClick?.Invoke();
         }
-        
+
         #endregion
     }
 }

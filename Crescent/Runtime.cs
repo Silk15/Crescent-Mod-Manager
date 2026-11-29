@@ -6,18 +6,13 @@ using Silk.Utilities;
 
 namespace Crescent
 {
-    public static class Runtime
+    public class Runtime : ApplicationBase<Runtime>
     {
-        public const string Version = "v1.4.2";
-        public const bool DeveloperBuild = true;
-        
-        public static readonly string DataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "Crescent");
-
+        public const bool DeveloperBuild = false;
+ 
         public static readonly string PluginPath = Environment.ProcessPath.Replace("Managed\\Crescent.exe", "Plugins");
         public static readonly string ManagedPath = Environment.ProcessPath.Replace("Crescent.exe", "");
-
         public static readonly string GamesPath = Path.Combine(DataPath, "Games");
-        public static readonly string LogPath = Path.Combine(DataPath, "Logs");
 
         public static readonly Dictionary<string, string> AssemblyPath = new(StringComparer.OrdinalIgnoreCase);
 
@@ -25,10 +20,14 @@ namespace Crescent
         public static readonly List<IStartupProcess> StartupProcesses = new();
 
         public static event Action<string[]>? onCrescentLoaded;
-        public static event Action onClosed;
         
-        public static async Task Main(string[] args)
+        public override string Version => "v1.4.4";
+        
+        public static Task Main(string[] args) => new Runtime().LoadAsync(args);
+
+        public override async Task LoadAsync(string[] args)
         {
+            await base.LoadAsync(args);
             if (args.Length > 0 && args[0].StartsWith("nxm://", StringComparison.OrdinalIgnoreCase))
             {
                 try
@@ -42,9 +41,7 @@ namespace Crescent
                 }
                 catch { }
             }
-
-            Logger.Log($"Exe Path = \"{Environment.ProcessPath}\"", false);
-            Logger.Log($"Data Path = \"{DataPath}\"", false);
+            
             await LoadAssembliesAsync();
             try
             {
@@ -52,11 +49,9 @@ namespace Crescent
             }
             catch (Exception ex)
             {
-                Logger.Log(ex.ToString());
+                Logger.Exception(ex);
             }
-
-            Logger.Log("Crescent runtime started!");
-            AppDomain.CurrentDomain.ProcessExit += (_, _) => onClosed?.Invoke();
+            
             await Task.Delay(-1);
         }
 
@@ -102,7 +97,7 @@ namespace Crescent
 
         public static async Task LoadAssembliesAsync()
         {
-            Logger.Log($"Crescent Mod Manager ({Version})", false);
+            Logger.Log($"Crescent Mod Manager ({Current.Version})", false);
             try
             {
                 LoadNativeDependencies();
@@ -197,7 +192,7 @@ namespace Crescent
                         }
                         catch (Exception ex)
                         {
-                            Logger.Error(ex.ToString());
+                            Logger.Exception(ex);
                         }
 
                         onProcessUpdated?.Invoke(startupProcess.GetTitle(completed, total));

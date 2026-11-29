@@ -57,7 +57,8 @@ namespace Crescent.UI.Controls.Panels
             HashSet<string> processedNames = new(StringComparer.OrdinalIgnoreCase);
             for (int index = 0; index < PluginData.InstalledPlugins.Count; index++)
             {
-                PluginData pluginData = PluginData.InstalledPlugins[index];
+                PluginData? pluginData = PluginData.InstalledPlugins[index];
+                if (pluginData == null) continue;
                 if (!processedNames.Add(pluginData.Name)) continue;
 
                 PluginCard card = new(pluginData, false);

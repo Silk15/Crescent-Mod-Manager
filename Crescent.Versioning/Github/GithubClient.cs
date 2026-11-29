@@ -53,7 +53,7 @@ namespace Crescent.Versioning
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
                 return null;
             }
         }
@@ -97,7 +97,7 @@ namespace Crescent.Versioning
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
                 return false;
             }
         }

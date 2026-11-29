@@ -88,7 +88,7 @@ namespace Crescent.UI.Controls.Tabs
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
         }
     }

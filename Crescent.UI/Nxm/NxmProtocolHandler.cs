@@ -64,7 +64,7 @@ namespace Crescent.UI.Nxm
                     }
                     catch (Exception exception)
                     {
-                        Logger.Error(exception.ToString());
+                        Logger.Exception(exception);
                         await Task.Delay(500, token);
                     }
                 }
@@ -94,7 +94,7 @@ namespace Crescent.UI.Nxm
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
                 if (showToast) ToastManager.Show("Registration Failed", "Could not register Crescent :(", ToastType.Error);
                 return false;
             }
@@ -285,7 +285,7 @@ namespace Crescent.UI.Nxm
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
                 ToastManager.CompleteProgress("Download Error", "An error occurred while downloading the mod :(", ToastType.Error, 4000, pluginData.Name);
                 return false;
             }

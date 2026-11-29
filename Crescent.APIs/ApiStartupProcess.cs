@@ -26,7 +26,7 @@ public class ApiStartupProcess : IStartupProcess
             }
             catch (Exception ex)
             {
-                Logger.Error(ex.ToString());
+                Logger.Exception(ex);
             }
         }
         

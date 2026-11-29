@@ -29,13 +29,13 @@ namespace Crescent.Versioning
             {
                 loaded = new()
                 {
-                    lastLaunchedVersion = Version.Clean(Runtime.Version)
+                    lastLaunchedVersion = Version.Clean(Runtime.Current.Version)
                 };
                 loaded.SaveAsync().FireAndForget();
                 return loaded;
             }
 
-            string currentClean = Version.Clean(Runtime.Version);
+            string currentClean = Version.Clean(Runtime.Current.Version);
             string recordedClean = Version.Clean(loaded.lastLaunchedVersion);
 
             if (!string.IsNullOrEmpty(recordedClean) && Version.IsNewerVersion(currentClean, recordedClean))
@@ -51,7 +51,7 @@ namespace Crescent.Versioning
 
         public async Task StagePendingUpdateAsync(Version targetRelease)
         {
-            previousVersion = Version.Clean(Runtime.Version);
+            previousVersion = Version.Clean(Runtime.Current.Version);
             lastLaunchedVersion = Version.Clean(targetRelease.version);
             lastReleaseNotes = targetRelease.releaseNotes;
             showPostUpdatePopup = true;
@@ -61,7 +61,7 @@ namespace Crescent.Versioning
         public async Task AcknowledgePopupAsync()
         {
             showPostUpdatePopup = false;
-            lastLaunchedVersion = Version.Clean(Runtime.Version);
+            lastLaunchedVersion = Version.Clean(Runtime.Current.Version);
             await SaveAsync();
         }
 
@@ -75,7 +75,7 @@ namespace Crescent.Versioning
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
         }
     }

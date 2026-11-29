@@ -146,7 +146,7 @@ namespace Crescent.UI.ContextMenus
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error(exception.ToString());
+                    Logger.Exception(exception);
                 }
             };
 

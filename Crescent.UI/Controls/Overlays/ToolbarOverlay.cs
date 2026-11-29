@@ -112,7 +112,7 @@ namespace Crescent.UI.Controls.Toolbar
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error(exception.ToString());
+                    Logger.Exception(exception);
                 }
             }
 

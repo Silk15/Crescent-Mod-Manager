@@ -232,7 +232,7 @@ namespace Crescent.UI.Controls.Tabs
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error(exception.ToString());
+                    Logger.Exception(exception);
                     ToastManager.CompleteProgress("Update Check Failed", "An error occurred while checking for updates :(", ToastType.Error);
                 }
                 finally

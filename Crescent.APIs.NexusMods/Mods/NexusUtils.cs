@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -63,7 +64,7 @@ namespace Crescent.APIs.NexusMods
             }
             catch (Exception ex)
             {
-                Logger.Error(ex.ToString());
+                Logger.Exception(ex);
                 return null;
             }
             finally
@@ -94,9 +95,12 @@ namespace Crescent.APIs.NexusMods
             if (response.StatusCode == HttpStatusCode.TooManyRequests || (hourlyRemaining <= 0 && dailyRemaining <= 0))
             {
                 DateTimeOffset resetTime = DateTimeOffset.UtcNow.AddMinutes(5);
-                if (response.Headers.TryGetValues("X-RL-Hourly-Reset", out IEnumerable<string>? resetValues) && DateTimeOffset.TryParse(resetValues.FirstOrDefault(), out DateTimeOffset parsedReset))
-                    resetTime = parsedReset;
+                if (response.Headers.TryGetValues("X-RL-Hourly-Reset", out IEnumerable<string>? resetValues) && DateTimeOffset.TryParse(resetValues.FirstOrDefault(), out DateTimeOffset parsedReset)) resetTime = parsedReset;
 
+                Logger.Warn($"Nexus API Rate Limit Reached:" +
+                            $"\n  Hourly remaining: [{hourlyRemaining}]" +
+                            $"\n  Daily remaining:  [{dailyRemaining}]" +
+                            $"\n  Reset time:       [{rateLimitResetTime}]");
                 rateLimitResetTime = resetTime;
             }
         }
@@ -126,7 +130,7 @@ namespace Crescent.APIs.NexusMods
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
         }
 
@@ -216,11 +220,11 @@ namespace Crescent.APIs.NexusMods
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex.ToString());
+                    Logger.Exception(ex);
                 }
 
             if (string.IsNullOrEmpty(NexusAuthenticator.ApiKey?.key)) return null;
-            Task<JObject?> requestTask = InFlightDetailsRequests.GetOrAdd(cacheKey, _ => FetchModDetailsInternalAsync(gameDomain, nexusId, cacheKey, cachePath));
+            Task<JObject?> requestTask = InFlightDetailsRequests.GetOrAdd(cacheKey, _ => GetModDetailsInternalAsync(gameDomain, nexusId, cacheKey, cachePath));
             try
             {
                 return await requestTask;
@@ -231,7 +235,7 @@ namespace Crescent.APIs.NexusMods
             }
         }
 
-        private static async Task<JObject?> FetchModDetailsInternalAsync(string gameDomain, string nexusId, string cacheKey, string? cachePath)
+        private static async Task<JObject?> GetModDetailsInternalAsync(string gameDomain, string nexusId, string cacheKey, string? cachePath)
         {
             string requestUrl = $"https://api.nexusmods.com/v1/games/{gameDomain}/mods/{nexusId}.json";
             using HttpResponseMessage? responseMessage = await SendApiRequestAsync(HttpMethod.Get, requestUrl);
@@ -251,7 +255,7 @@ namespace Crescent.APIs.NexusMods
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex.ToString());
+                    Logger.Exception(ex);
                 }
 
             return null;
@@ -301,7 +305,7 @@ namespace Crescent.APIs.NexusMods
             }
             catch (Exception ex)
             {
-                Logger.Error(ex.ToString());
+                Logger.Exception(ex);
                 return null;
             }
             finally
@@ -440,6 +444,14 @@ namespace Crescent.APIs.NexusMods
                 });
             }
 
+            if (requirements.Count > 0)
+            {
+                Logger.Log($"Fetched Requirements:" +
+                           $"\n  Mod ID:   [{nexusId}]" +
+                           $"\n  Total:    [{requirements.Count}]" +
+                           $"\n  Required: [{requirements.Count(r => r.IsSelected)}]", false);
+            }
+
             return requirements;
         }
 
@@ -453,7 +465,7 @@ namespace Crescent.APIs.NexusMods
 
         public static async Task<List<JObject>> GetBrowseModsAsync(string gameDomain, string category, string period, string searchQuery, IEnumerable<string>? excludedTags = null, IEnumerable<string>? includedTags = null, int count = 24, int offset = 0)
         {
-            const string query = @"
+            string query = @"
                 query ModsListing($count: Int, $offset: Int, $filter: ModsFilter, $postFilter: ModsFilter, $sort: [ModsSort!]) {
                     mods(count: $count, offset: $offset, filter: $filter, postFilter: $postFilter, sort: $sort, viewUserBlockedContent: false) {
                         nodesCount
@@ -534,16 +546,19 @@ namespace Crescent.APIs.NexusMods
             List<object> tagFilters = new();
             List<string>? includeList = includedTags?.Where(tag => !string.IsNullOrWhiteSpace(tag)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (includeList != null)
+            {
                 for (int i = 0; i < includeList.Count; i++)
                     tagFilters.Add(new
                     {
-                        op = "EQUALS",
+                        op = "EQUALS", 
                         value = includeList[i]
                     });
+            }
 
             List<string>? excludeList = excludedTags?.Where(tag => !string.IsNullOrWhiteSpace(tag)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             List<object> excludeTagFilters = new();
             if (excludeList != null)
+            {
                 for (int i = 0; i < excludeList.Count; i++)
                 {
                     object rule = new
@@ -554,13 +569,13 @@ namespace Crescent.APIs.NexusMods
                     tagFilters.Add(rule);
                     excludeTagFilters.Add(rule);
                 }
+            }
 
             if (tagFilters.Count > 0)
                 filterObj["tag"] = tagFilters.ToArray();
 
             Dictionary<string, object> postFilterObj = new();
-            if (excludeTagFilters.Count > 0)
-                postFilterObj["tag"] = excludeTagFilters.ToArray();
+            if (excludeTagFilters.Count > 0) postFilterObj["tag"] = excludeTagFilters.ToArray();
 
             object variables = new
             {
@@ -581,6 +596,11 @@ namespace Crescent.APIs.NexusMods
                 if (nodes[i] is JObject node)
                     mods.Add(GetModJObject(node, gameDomain));
             }
+
+            Logger.Log($"Fetched Browse Data" +
+                       $"\n  Game:     [{gameDomain}]" +
+                       $"\n  Category: [{category}]" +
+                       $"\n  Returned: [{mods.Count}]", false);
 
             return category == "Surprise" ? mods.OrderBy(_ => Random.Shared.Next()).ToList() : mods;
         }
@@ -677,6 +697,11 @@ namespace Crescent.APIs.NexusMods
             if (string.IsNullOrEmpty(downloadUrl) || string.IsNullOrEmpty(destinationDirectory)) return null;
             try
             {
+                Stopwatch stopwatch = Stopwatch.StartNew();
+                Logger.Log($"Downloading File:" +
+                           $"\n  Mod:       [{fallbackModName}]" +
+                           $"\n  Directory: [{destinationDirectory}]", false);
+
                 using HttpResponseMessage response = await HttpClient.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead);
                 if (!response.IsSuccessStatusCode) return null;
 
@@ -699,7 +724,8 @@ namespace Crescent.APIs.NexusMods
                         _ => string.Empty
                     };
 
-                    if (!string.IsNullOrEmpty(extension)) fileName = Path.ChangeExtension(fileName, extension);
+                    if (!string.IsNullOrEmpty(extension))
+                        fileName = Path.ChangeExtension(fileName, extension);
                 }
 
                 if (!Directory.Exists(destinationDirectory)) Directory.CreateDirectory(destinationDirectory);
@@ -728,12 +754,15 @@ namespace Crescent.APIs.NexusMods
                     }
                 }
 
+                stopwatch.Stop();
+                Logger.Log($"Downloaded in {stopwatch.Elapsed.TotalMilliseconds:0}ms", false);
+
                 progress?.Report(100);
                 return destinationPath;
             }
             catch (Exception ex)
             {
-                Logger.Error(ex.ToString());
+                Logger.Exception(ex);
                 return null;
             }
         }

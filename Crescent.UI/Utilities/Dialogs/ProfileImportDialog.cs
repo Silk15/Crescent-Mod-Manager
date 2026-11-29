@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using Crescent.Plugins;
 using Crescent.APIs.NexusMods;
 using Newtonsoft.Json.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using Avalonia.Controls.Primitives;
 using Avalonia.Platform;
@@ -141,6 +142,10 @@ namespace Crescent.UI.Dialogs
                     await pluginData.SaveAsync();
                     if (missingMods.Count == 0)
                     {
+                        Logger.Log($"Profile Import Skipped:" +
+                                   $"\n  Profile: [{exportedProfile.profileName}]" +
+                                   $"\n  Reason:  [All mods already installed]", false);
+
                         await Dispatcher.UIThread.InvokeAsync(() =>
                         {
                             statusBlock!.Text = "Profile imported successfully! All mods already installed.";
@@ -160,6 +165,16 @@ namespace Crescent.UI.Dialogs
                         });
                         return;
                     }
+
+                    StringBuilder importLog = new();
+                    importLog.AppendLine($"Profile Import Started:" +
+                                         $"\n  Profile: [{exportedProfile.profileName}]" +
+                                         $"\n  Missing: [{missingMods.Count}]");
+                    for (int i = 0; i < missingMods.Count; i++)
+                    {
+                        importLog.AppendLine($"     {missingMods[i].displayName}");
+                    }
+                    Logger.Log(importLog.ToString().TrimEnd(), false);
 
                     await Dispatcher.UIThread.InvokeAsync(() =>
                     {
@@ -236,6 +251,9 @@ namespace Crescent.UI.Dialogs
                         await Task.Delay(300);
                     }
 
+                    Logger.Log($"Profile Import Finished:" +
+                               $"\n  Profile: [{exportedProfile.profileName}]", false);
+
                     await Dispatcher.UIThread.InvokeAsync(() =>
                     {
                         statusBlock!.Text = "Profile imported successfully!";
@@ -245,7 +263,7 @@ namespace Crescent.UI.Dialogs
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex.ToString());
+                    Logger.Exception(ex);
                     await Dispatcher.UIThread.InvokeAsync(() =>
                     {
                         statusBlock!.Text = "An error occurred importing this profile!";

@@ -82,7 +82,7 @@ namespace Crescent.UI.Controls.Tabs.Elements
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error(exception.ToString());
+                    Logger.Exception(exception);
                 }
                 finally
                 {
@@ -266,7 +266,7 @@ namespace Crescent.UI.Controls.Tabs.Elements
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error(exception.ToString());
+                    Logger.Exception(exception);
                 }
                 finally
                 {
@@ -311,7 +311,7 @@ namespace Crescent.UI.Controls.Tabs.Elements
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error(exception.ToString());
+                    Logger.Exception(exception);
                 }
                 finally
                 {
@@ -347,7 +347,7 @@ namespace Crescent.UI.Controls.Tabs.Elements
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error(exception.ToString());
+                    Logger.Exception(exception);
                 }
                 finally
                 {

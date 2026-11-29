@@ -14,7 +14,7 @@ namespace Crescent.Versioning
         public static async Task<Version?> CheckManagerUpdateAsync()
         {
             Version? latestRelease = await GithubClient.GetLatestReleaseAsync();
-            if (latestRelease != null && Version.IsNewerVersion(latestRelease.version, Runtime.Version))
+            if (latestRelease != null && Version.IsNewerVersion(latestRelease.version, Runtime.Current.Version))
             {
                 availableManagerUpdate = latestRelease;
                 return latestRelease;
@@ -78,7 +78,7 @@ namespace Crescent.Versioning
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
                 return false;
             }
             finally
@@ -115,7 +115,7 @@ namespace Crescent.Versioning
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
                 return false;
             }
         }

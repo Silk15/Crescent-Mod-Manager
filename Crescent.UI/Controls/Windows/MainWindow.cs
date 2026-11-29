@@ -23,7 +23,7 @@ namespace Crescent.UI.Windows
     public class MainWindow : Window
     {
         public const string IconUri = "avares://Crescent.UI/Assets/crescent.ico";
-        public const string TitleText = "Crescent Mod Manager";
+        public static readonly string TitleText = $"Crescent Mod Manager ({Runtime.Current.Version})";
 
         public ScrollViewer? pageScrollViewer;
         public Grid? contentGrid;
@@ -83,7 +83,7 @@ namespace Crescent.UI.Windows
 
                 HorizontalAlignment = HorizontalAlignment.Center;
                 VerticalAlignment = VerticalAlignment.Center;
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
         }
         
@@ -243,7 +243,7 @@ namespace Crescent.UI.Windows
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
                 ClearBackgroundBitmap();
                 backgroundGrid.Children.Add(new Border
                 {

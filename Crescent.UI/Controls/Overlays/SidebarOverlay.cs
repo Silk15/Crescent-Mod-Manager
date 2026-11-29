@@ -89,7 +89,7 @@ namespace Crescent.UI.Controls.Sidebar
 
             TextBlock footerText = new()
             {
-                Text = $"{Runtime.Version}{(Runtime.DeveloperBuild ? " • Developer Build" : "")}",
+                Text = $"{Runtime.Current.Version}{(Runtime.DeveloperBuild ? " • Developer Build" : "")}",
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Bottom,
                 Margin = new(0, 0, 0, 16),

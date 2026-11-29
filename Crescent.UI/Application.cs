@@ -133,7 +133,7 @@ namespace Crescent.UI
                     }
                     catch (Exception exception)
                     {
-                        Logger.Error(exception.ToString());
+                        Logger.Exception(exception);
                     }
                 });
             };
@@ -149,7 +149,7 @@ namespace Crescent.UI
                     }
                     catch (Exception exception)
                     {
-                        Logger.Error(exception.ToString());
+                        Logger.Exception(exception);
                     }
                 }, DispatcherPriority.Background);
             };
@@ -168,7 +168,7 @@ namespace Crescent.UI
                     }
                     catch (Exception exception)
                     {
-                        Logger.Error(exception.ToString());
+                        Logger.Exception(exception);
                     }
                 });
             };
@@ -204,12 +204,12 @@ namespace Crescent.UI
                 {
                     Version updated = new()
                     {
-                        name = $"Crescent {Runtime.Version}",
-                        version = Runtime.Version,
-                        releaseNotes = string.IsNullOrWhiteSpace(tracker.lastReleaseNotes) ? $"Updated Crescent Mod Manager to {Runtime.Version}" : tracker.lastReleaseNotes
+                        name = $"Crescent {Runtime.Current.Version}",
+                        version = Runtime.Current.Version,
+                        releaseNotes = string.IsNullOrWhiteSpace(tracker.lastReleaseNotes) ? $"Updated Crescent Mod Manager to {Runtime.Current.Version}" : tracker.lastReleaseNotes
                     };
 
-                    ToastManager.Show("Crescent Updated", $"Now running Crescent {Runtime.Version}", ToastType.Success, 4000);
+                    ToastManager.Show("Crescent Updated", $"Now running Crescent {Runtime.Current.Version}", ToastType.Success, 4000);
                     UpdateDialog postUpdateDialog = new(updated, true);
                     await postUpdateDialog.ShowDialog(MainWindow);
                 }
@@ -242,7 +242,7 @@ namespace Crescent.UI
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error(exception.ToString());
+                    Logger.Exception(exception);
                 }
             }
 

@@ -27,7 +27,7 @@ namespace Crescent.UI.Controls.Tabs
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error(exception.ToString());
+                    Logger.Exception(exception);
                 }
 
                 await Task.Delay(300, token);
@@ -120,7 +120,7 @@ namespace Crescent.UI.Controls.Tabs
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
                 ToastManager.CompleteProgress("Update Error", $"Failed to update {modData.DisplayName.Cleaned()} :(", ToastType.Error);
             }
             finally

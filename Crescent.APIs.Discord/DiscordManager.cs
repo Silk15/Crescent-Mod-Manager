@@ -55,7 +55,7 @@ namespace Crescent.APIs.Discord
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
                 return false;
             }
         }
@@ -75,7 +75,7 @@ namespace Crescent.APIs.Discord
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
             finally
             {
@@ -153,7 +153,7 @@ namespace Crescent.APIs.Discord
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
         }
 
@@ -166,7 +166,7 @@ namespace Crescent.APIs.Discord
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
         }
     }

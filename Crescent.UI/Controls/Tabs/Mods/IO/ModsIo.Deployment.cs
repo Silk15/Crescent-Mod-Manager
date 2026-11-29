@@ -72,7 +72,7 @@ namespace Crescent.UI.Controls.Tabs
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
             }
 
             if (string.IsNullOrEmpty(plugin.DeploymentPath) || !Directory.Exists(plugin.DeploymentPath))

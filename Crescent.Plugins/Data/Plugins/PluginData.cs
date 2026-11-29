@@ -11,7 +11,7 @@ namespace Crescent.Plugins
         public const string Archive = ".archive";
         public const string Manual = ".manual";
 
-        public static List<PluginData> InstalledPlugins { get; set; } = new();
+        public static List<PluginData?> InstalledPlugins { get; set; } = new();
 
         [JsonProperty(Order = 8)]
         public List<ModData> installedMods = new();
@@ -260,7 +260,7 @@ namespace Crescent.Plugins
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error(exception.ToString());
+                    Logger.Exception(exception);
                 }
             });
         }

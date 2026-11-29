@@ -33,11 +33,8 @@ namespace Crescent.UI.Queues
             for (int index = 0; index < pluginData.installedMods.Count; index++)
             {
                 ModData installed = pluginData.installedMods[index];
-                if (!string.IsNullOrEmpty(checkNexusId) && string.Equals(installed.url.nexusId, checkNexusId, StringComparison.OrdinalIgnoreCase))
-                    return true;
-
-                if (!string.IsNullOrEmpty(checkName) && (string.Equals(installed.nexusName, checkName, StringComparison.OrdinalIgnoreCase) || string.Equals(installed.DisplayName, checkName, StringComparison.OrdinalIgnoreCase)))
-                    return true;
+                if (!string.IsNullOrEmpty(checkNexusId) && string.Equals(installed.url.nexusId, checkNexusId, StringComparison.OrdinalIgnoreCase)) return true;
+                if (!string.IsNullOrEmpty(checkName) && (string.Equals(installed.nexusName, checkName, StringComparison.OrdinalIgnoreCase) || string.Equals(installed.DisplayName, checkName, StringComparison.OrdinalIgnoreCase))) return true;
             }
 
             return false;
@@ -46,7 +43,6 @@ namespace Crescent.UI.Queues
         public static async Task<bool> RequestDownloadAsync(PluginData pluginData, string modPageUrl, string modName = "", Window? ownerWindow = null)
         {
             if (string.IsNullOrWhiteSpace(modPageUrl)) return false;
-
             try
             {
                 if (!NexusUtils.TryParseNexusUrl(modPageUrl, pluginData.API.Name, out string gameDomain, out string nexusId) || modPageUrl.StartsWith("nxm://", StringComparison.OrdinalIgnoreCase))
@@ -65,15 +61,21 @@ namespace Crescent.UI.Queues
 
                 await Task.Run(async () =>
                 {
-                    if (string.IsNullOrEmpty(modName))
-                        resolvedModName = await NexusUtils.GetModNameAsync(gameDomain, nexusId) ?? initialName;
-
+                    if (string.IsNullOrEmpty(modName)) resolvedModName = await NexusUtils.GetModNameAsync(gameDomain, nexusId) ?? initialName;
                     ShowProgressToast("Checking Requirements", $"Querying dependencies for {resolvedModName}...", pluginData.Name, 25, true);
                     await CollectRequirementsRecursiveAsync(pluginData, gameDomain, nexusId, allRequirements, new HashSet<string>(StringComparer.OrdinalIgnoreCase), 0);
                 });
 
                 List<RequirementNode> uninstalledRequired = allRequirements.Where(req => !req.IsOptional && !req.IsInstalled && !req.IsExternal).ToList();
                 List<RequirementNode> uninstalledOptional = allRequirements.Where(req => (req.IsOptional || req.IsExternal) && !req.IsInstalled).ToList();
+
+                if (allRequirements.Count > 0)
+                {
+                    Logger.Log($"Requirements Fetched:" +
+                               $"\n  Mod:    [{resolvedModName}]" +
+                               $"\n  Total:  [{allRequirements.Count}]" +
+                               $"\n  Needed: [{uninstalledRequired.Count}]", false);
+                }
 
                 if (uninstalledOptional.Count > 0 && ownerWindow != null)
                 {
@@ -103,7 +105,7 @@ namespace Crescent.UI.Queues
             }
             catch (Exception exception)
             {
-                Logger.Error(exception.ToString());
+                Logger.Exception(exception);
                 CompleteProgressToast("Download Error", "Failed to check mod requirements :(", ToastType.Error, 3500, pluginData.Name);
                 return false;
             }
@@ -136,12 +138,11 @@ namespace Crescent.UI.Queues
         public static void Enqueue(PluginData pluginData, string urlOrNxm, string modName, string nexusId = "", string gameDomain = "", bool showQueuedToast = true)
         {
             if (!string.IsNullOrEmpty(nexusId))
-            {
                 lock (ActiveOrQueuedIds)
                 {
-                    if (!ActiveOrQueuedIds.Add(nexusId)) return;
+                    if (!ActiveOrQueuedIds.Add(nexusId)) 
+                        return;
                 }
-            }
 
             Queue.Enqueue(new QueuedDownloadItem
             {
@@ -152,6 +153,10 @@ namespace Crescent.UI.Queues
                 NexusId = nexusId
             });
 
+            Logger.Log($"Queued Download:" +
+                       $"\n  Mod:   [{modName}]" +
+                       $"\n  Total: [{Queue.Count}]", false);
+
             NotifyQueueChanged();
             if (showQueuedToast) ShowToast("Queued Download", $"Added {modName} to download queue", ToastType.Info, 2500, pluginData.Name);
             Task.Run(ProcessQueueAsync).FireAndForget();
@@ -160,10 +165,8 @@ namespace Crescent.UI.Queues
         private static async Task ProcessQueueAsync()
         {
             if (Interlocked.CompareExchange(ref isProcessing, 1, 0) != 0) return;
-
             PluginData? lastPluginData = null;
             int completedInBatch = 0;
-
             try
             {
                 while (Queue.TryDequeue(out QueuedDownloadItem? item))
@@ -193,13 +196,14 @@ namespace Crescent.UI.Queues
                     }
                     catch (Exception exception)
                     {
-                        Logger.Error(exception.ToString());
+                        Logger.Exception(exception);
                     }
                     finally
                     {
                         if (!string.IsNullOrEmpty(item.NexusId))
                         {
-                            lock (ActiveOrQueuedIds) ActiveOrQueuedIds.Remove(item.NexusId);
+                            lock (ActiveOrQueuedIds) 
+                                ActiveOrQueuedIds.Remove(item.NexusId);
                         }
 
                         NotifyQueueChanged();
@@ -213,6 +217,10 @@ namespace Crescent.UI.Queues
                 {
                     lastPluginData.SetLoadOrder();
                     await lastPluginData.SaveAsync();
+
+                    Logger.Log($"Queue Processed:" +
+                               $"\n  Installed: [{completedInBatch}]" +
+                               $"\n  Plugin:    [{lastPluginData.Name}]", false);
 
                     if (Settings.Instance.autoDeployOnDownload)
                     {
@@ -287,24 +295,12 @@ namespace Crescent.UI.Queues
 
         private static void NotifyQueueChanged() => Dispatcher.UIThread.Post(() => onQueueChanged?.Invoke());
 
-        private static void ShowToast(string title, string message, ToastType type, int duration, string detail)
-        {
-            Dispatcher.UIThread.Post(() => ToastManager.Show(title, message, type, duration, detail));
-        }
+        private static void ShowToast(string title, string message, ToastType type, int duration, string detail) => Dispatcher.UIThread.Post(() => ToastManager.Show(title, message, type, duration, detail));
 
-        private static void ShowProgressToast(string title, string message, string detail, double percent, bool indeterminate)
-        {
-            Dispatcher.UIThread.Post(() => ToastManager.ShowProgress(title, message, detail, percent, indeterminate));
-        }
+        private static void ShowProgressToast(string title, string message, string detail, double percent, bool indeterminate) => Dispatcher.UIThread.Post(() => ToastManager.ShowProgress(title, message, detail, percent, indeterminate));
 
-        private static void CompleteProgressToast(string title, string message, ToastType type, int duration, string detail)
-        {
-            Dispatcher.UIThread.Post(() => ToastManager.CompleteProgress(title, message, type, duration, detail));
-        }
+        private static void CompleteProgressToast(string title, string message, ToastType type, int duration, string detail) => Dispatcher.UIThread.Post(() => ToastManager.CompleteProgress(title, message, type, duration, detail));
 
-        private static void CloseProgressToast()
-        {
-            Dispatcher.UIThread.Post(ToastManager.OnProgressDialogClosed);
-        }
+        private static void CloseProgressToast() => Dispatcher.UIThread.Post(ToastManager.OnProgressDialogClosed);
     }
 }

@@ -126,7 +126,7 @@ namespace Crescent.UI.Controls.Tabs
             }
             catch (Exception ex)
             {
-                Logger.Error(ex.ToString());
+                Logger.Exception(ex);
             }
         }
 
@@ -441,12 +441,12 @@ namespace Crescent.UI.Controls.Tabs
                 StartSessionTimer();
                 UpdateProcessButtons();
 
-                Runtime.onClosed -= OnRuntimeClosed;
-                Runtime.onClosed += OnRuntimeClosed;
+                Runtime.onQuit -= OnRuntimeClosed;
+                Runtime.onQuit += OnRuntimeClosed;
             }
             catch (Exception ex)
             {
-                Logger.Error(ex.ToString());
+                Logger.Exception(ex);
                 Log($"Failed to start process: \n{ex.Message}!");
             }
         }
@@ -461,7 +461,7 @@ namespace Crescent.UI.Controls.Tabs
             }
             catch (Exception ex)
             {
-                Logger.Error(ex.ToString());
+                Logger.Exception(ex);
             }
         }
 
@@ -500,7 +500,7 @@ namespace Crescent.UI.Controls.Tabs
 
                 activeProcess?.Dispose();
                 activeProcess = null;
-                Runtime.onClosed -= OnRuntimeClosed;
+                Runtime.onQuit -= OnRuntimeClosed;
 
                 Dispatcher.UIThread.Post(() =>
                 {
@@ -510,7 +510,7 @@ namespace Crescent.UI.Controls.Tabs
             }
             catch (Exception ex)
             {
-                Logger.Error(ex.ToString());
+                Logger.Exception(ex);
             }
         }
 

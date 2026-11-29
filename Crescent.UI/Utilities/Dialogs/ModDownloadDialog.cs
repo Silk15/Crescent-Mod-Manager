@@ -45,7 +45,7 @@ namespace Crescent.UI.Dialogs
                 }
                 catch (Exception exception)
                 {
-                    Logger.Error(exception.ToString());
+                    Logger.Exception(exception);
                 }
             };
         }

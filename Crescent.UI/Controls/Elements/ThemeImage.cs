@@ -21,7 +21,7 @@ namespace Crescent.UI.Controls
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs _)
         {
             base.OnAttachedToVisualTree(_);
-            if (pluginData.theme == null) return;
+            if (pluginData?.theme == null) return;
             pluginData.theme.onThemeAssetsUpdated += RefreshImage;
             RefreshImage();
         }
@@ -29,7 +29,7 @@ namespace Crescent.UI.Controls
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs _)
         {
             base.OnDetachedFromVisualTree(_);
-            if (pluginData.theme == null) return;
+            if (pluginData?.theme == null) return;
             pluginData.theme.onThemeAssetsUpdated -= RefreshImage;
             DisposeCurrentBitmap();
         }

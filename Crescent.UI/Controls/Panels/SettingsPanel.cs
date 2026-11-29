@@ -56,7 +56,7 @@ namespace Crescent.UI.Controls.Panels
             versionRow.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
 
             Version? pendingUpdate = GithubUpdater.availableManagerUpdate;
-            bool hasUpdate = pendingUpdate != null && Version.IsNewerVersion(pendingUpdate.version, Runtime.Version);
+            bool hasUpdate = pendingUpdate != null && Version.IsNewerVersion(pendingUpdate.version, Runtime.Current.Version);
 
             StackPanel versionInfoStack = new()
             {
@@ -66,7 +66,7 @@ namespace Crescent.UI.Controls.Panels
 
             versionInfoStack.Children.Add(new TextBlock
             {
-                Text = $"Crescent Mod Manager ({Runtime.Version})",
+                Text = $"Crescent Mod Manager ({Runtime.Current.Version})",
                 FontWeight = FontWeight.SemiBold,
                 FontSize = 13
             });

@@ -308,7 +308,7 @@ namespace Crescent.UI.Controls.Sidebar
             }
             catch (Exception ex)
             {
-                Logger.Error(ex.ToString());
+                Logger.Exception(ex);
                 ToastManager.Show("Import Failed", "An error occurred while importing the profile :(", ToastType.Error);
             }
         }
@@ -346,7 +346,7 @@ namespace Crescent.UI.Controls.Sidebar
             }
             catch (Exception ex)
             {
-                Logger.Error(ex.ToString());
+                Logger.Exception(ex);
                 ToastManager.Show("Export Failed", "An error occurred while exporting the profile :(", ToastType.Error);
             }
         }

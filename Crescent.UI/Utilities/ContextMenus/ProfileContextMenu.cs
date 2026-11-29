@@ -64,7 +64,7 @@ namespace Crescent.UI.ContextMenus
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex.ToString());
+                    Logger.Exception(ex);
                 }
             };
 
@@ -134,7 +134,7 @@ namespace Crescent.UI.ContextMenus
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex.ToString());
+                    Logger.Exception(ex);
                 }
             };
 
@@ -167,7 +167,7 @@ namespace Crescent.UI.ContextMenus
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex.ToString());
+                    Logger.Exception(ex);
                 }
             };
 
