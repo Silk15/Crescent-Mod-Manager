@@ -178,7 +178,7 @@ namespace Crescent.UI.Controls.Tabs
             if (string.IsNullOrEmpty(plugin.StagingPath) || !Directory.Exists(plugin.StagingPath)) return modPaths;
 
             CleanupStagingDirectory(plugin);
-            HashSet<string> addedCleanNames = new(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> addedCleanNames = new();
 
             bool HasExtractedCounterpart(string archivePath, string baseDirectory)
             {
@@ -254,7 +254,7 @@ namespace Crescent.UI.Controls.Tabs
 
             List<string> modPaths = GetModPaths(pluginData);
             HashSet<string> archiveFiles = GetArchiveFileNames(pluginData);
-            HashSet<string> validModNames = new(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> validModNames = new();
             string manualDirectory = Path.Combine(pluginData.StagingPath, PluginData.Manual);
 
             for (int index = 0; index < modPaths.Count; index++)

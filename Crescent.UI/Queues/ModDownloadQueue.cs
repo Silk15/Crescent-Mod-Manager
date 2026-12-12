@@ -15,7 +15,7 @@ namespace Crescent.UI.Queues
     public static class ModDownloadQueue
     {
         private static readonly ConcurrentQueue<QueuedDownloadItem> Queue = new();
-        private static readonly HashSet<string> ActiveOrQueuedIds = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly HashSet<string> ActiveOrQueuedIds = new();
         private static int isProcessing;
 
         public static int QueuedCount => Queue.Count;
@@ -63,7 +63,7 @@ namespace Crescent.UI.Queues
                 {
                     if (string.IsNullOrEmpty(modName)) resolvedModName = await NexusUtils.GetModNameAsync(gameDomain, nexusId) ?? initialName;
                     ShowProgressToast("Checking Requirements", $"Querying dependencies for {resolvedModName}...", pluginData.Name, 25, true);
-                    await CollectRequirementsRecursiveAsync(pluginData, gameDomain, nexusId, allRequirements, new HashSet<string>(StringComparer.OrdinalIgnoreCase), 0);
+                    await CollectRequirementsRecursiveAsync(pluginData, gameDomain, nexusId, allRequirements, new HashSet<string>(), 0);
                 });
 
                 List<RequirementNode> uninstalledRequired = allRequirements.Where(req => !req.IsOptional && !req.IsInstalled && !req.IsExternal).ToList();

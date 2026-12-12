@@ -75,7 +75,6 @@ namespace Crescent.UI.Controls.Tabs
                 "Video",
                 "User Interface",
                 "Lighting",
-                "Races - New",
                 "Camera",
                 "Visual Effects/Particles",
                 "NPC Behaviours (AI)",
@@ -91,11 +90,11 @@ namespace Crescent.UI.Controls.Tabs
             }
         };
 
-        public HashSet<string> excludedTags = new(NexusUtils.GenerativeAiTags, StringComparer.OrdinalIgnoreCase);
+        public HashSet<string> excludedTags = new(NexusUtils.GenerativeAiTags);
 
         public PluginData? pluginData;
         public SidebarOverlay? sidebarOverlay;
-        public ScrollViewer? parentScrollViewer;
+        public MiddleClickScrollViewer? parentMiddleClickScrollViewer;
 
         public string selectedCategory = "New";
         public string selectedPeriod = "All Time";
@@ -155,36 +154,36 @@ namespace Crescent.UI.Controls.Tabs
 
         private void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
         {
-            AttachScrollViewer();
+            AttachMiddleClickScrollViewer();
             QueueVirtualisation();
         }
 
         private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
         {
-            if (parentScrollViewer != null)
+            if (parentMiddleClickScrollViewer != null)
             {
-                parentScrollViewer.ScrollChanged -= OnParentScrollChanged;
-                parentScrollViewer.SizeChanged -= OnParentSizeChanged;
-                parentScrollViewer = null;
+                parentMiddleClickScrollViewer.ScrollChanged -= OnParentScrollChanged;
+                parentMiddleClickScrollViewer.SizeChanged -= OnParentSizeChanged;
+                parentMiddleClickScrollViewer = null;
             }
         }
 
-        private void AttachScrollViewer()
+        private void AttachMiddleClickScrollViewer()
         {
-            ScrollViewer? found = this.FindAncestorOfType<ScrollViewer>();
-            if (ReferenceEquals(parentScrollViewer, found)) return;
+            MiddleClickScrollViewer? found = this.FindAncestorOfType<MiddleClickScrollViewer>();
+            if (ReferenceEquals(parentMiddleClickScrollViewer, found)) return;
 
-            if (parentScrollViewer != null)
+            if (parentMiddleClickScrollViewer != null)
             {
-                parentScrollViewer.ScrollChanged -= OnParentScrollChanged;
-                parentScrollViewer.SizeChanged -= OnParentSizeChanged;
+                parentMiddleClickScrollViewer.ScrollChanged -= OnParentScrollChanged;
+                parentMiddleClickScrollViewer.SizeChanged -= OnParentSizeChanged;
             }
 
-            parentScrollViewer = found;
-            if (parentScrollViewer != null)
+            parentMiddleClickScrollViewer = found;
+            if (parentMiddleClickScrollViewer != null)
             {
-                parentScrollViewer.ScrollChanged += OnParentScrollChanged;
-                parentScrollViewer.SizeChanged += OnParentSizeChanged;
+                parentMiddleClickScrollViewer.ScrollChanged += OnParentScrollChanged;
+                parentMiddleClickScrollViewer.SizeChanged += OnParentSizeChanged;
             }
         }
 
@@ -192,10 +191,10 @@ namespace Crescent.UI.Controls.Tabs
         {
             UpdateVirtualisation();
 
-            if (parentScrollViewer == null || isLoading || isLoadingMore || !hasMoreMods) return;
+            if (parentMiddleClickScrollViewer == null || isLoading || isLoadingMore || !hasMoreMods) return;
 
-            double maxOffset = parentScrollViewer.Extent.Height - parentScrollViewer.Viewport.Height;
-            if (maxOffset > 0 && parentScrollViewer.Offset.Y >= maxOffset - 350)
+            double maxOffset = parentMiddleClickScrollViewer.Extent.Height - parentMiddleClickScrollViewer.Viewport.Height;
+            if (maxOffset > 0 && parentMiddleClickScrollViewer.Offset.Y >= maxOffset - 350)
                 LoadMoreModsAsync().FireAndForget();
         }
 
@@ -215,12 +214,12 @@ namespace Crescent.UI.Controls.Tabs
         public void UpdateVirtualisation()
         {
             if (pluginData == null || browseGrid == null) return;
-            AttachScrollViewer();
+            AttachMiddleClickScrollViewer();
 
             for (int index = 0; index < trendingCards.Count; index++)
                 trendingCards[index].Realise();
 
-            if (parentScrollViewer == null)
+            if (parentMiddleClickScrollViewer == null)
             {
                 for (int index = 0; index < browseCards.Count; index++)
                 {
@@ -231,11 +230,11 @@ namespace Crescent.UI.Controls.Tabs
                 return;
             }
 
-            Point? gridOrigin = browseGrid.TranslatePoint(new Point(0, 0), parentScrollViewer);
+            Point? gridOrigin = browseGrid.TranslatePoint(new Point(0, 0), parentMiddleClickScrollViewer);
             if (gridOrigin == null) return;
 
             double listTopInViewport = gridOrigin.Value.Y;
-            double viewportHeight = parentScrollViewer.Bounds.Height;
+            double viewportHeight = parentMiddleClickScrollViewer.Bounds.Height;
             if (viewportHeight <= 0) viewportHeight = 900;
 
             double realizeTop = -450;
@@ -294,8 +293,8 @@ namespace Crescent.UI.Controls.Tabs
             Background = Brushes.Transparent;
 
             StackPanel mainPanel = new() { Spacing = 10 };
-            mainPanel.Children.Add(BuildHeaderRow());
-            mainPanel.Children.Add(BuildToolbar());
+            mainPanel.Children.Add(GetHeaderRow());
+            mainPanel.Children.Add(GetToolbar());
             mainPanel.Children.Add(new Separator
             {
                 Height = 1,
@@ -306,7 +305,7 @@ namespace Crescent.UI.Controls.Tabs
 
             Children.Add(mainPanel);
 
-            trendingSectionHost = BuildTrendingSection();
+            trendingSectionHost = GetTrendingSection();
             Children.Add(trendingSectionHost);
 
             statusBlock = new TextBlock
@@ -341,7 +340,7 @@ namespace Crescent.UI.Controls.Tabs
             LoadInitialDataAsync().FireAndForget();
         }
 
-        private Grid BuildHeaderRow()
+        private Grid GetHeaderRow()
         {
             Grid headerRow = new();
             headerRow.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
@@ -391,7 +390,7 @@ namespace Crescent.UI.Controls.Tabs
             return headerRow;
         }
 
-        private Grid BuildToolbar()
+        private Grid GetToolbar()
         {
             Grid toolbarGrid = new() { ColumnSpacing = 12 };
             toolbarGrid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
@@ -479,7 +478,7 @@ namespace Crescent.UI.Controls.Tabs
                 VerticalAlignment = VerticalAlignment.Center
             };
 
-            actionPanel.Children.Add(BuildTagFilterButton());
+            actionPanel.Children.Add(GetTagFilterButton());
             actionPanel.Children.Add(new Separator
             {
                 Width = 1,
@@ -503,7 +502,7 @@ namespace Crescent.UI.Controls.Tabs
             return toolbarGrid;
         }
 
-        private Border BuildTrendingSection()
+        private Border GetTrendingSection()
         {
             Border containerBorder = new()
             {
@@ -569,7 +568,7 @@ namespace Crescent.UI.Controls.Tabs
             return containerBorder;
         }
 
-        private CrescentButton BuildTagFilterButton()
+        private CrescentButton GetTagFilterButton()
         {
             CrescentButton tagButton = new(ButtonStyle.Translucent)
             {
@@ -622,7 +621,7 @@ namespace Crescent.UI.Controls.Tabs
                 }
             }
 
-            ScrollViewer flyoutScroll = new()
+            MiddleClickScrollViewer flyoutScroll = new()
             {
                 MaxHeight = 360,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,

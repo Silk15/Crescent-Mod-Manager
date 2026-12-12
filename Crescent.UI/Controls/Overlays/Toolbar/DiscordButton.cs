@@ -10,7 +10,7 @@ namespace Crescent.UI.Controls.Toolbar
     {
         public DiscordButton() : base(ButtonStyle.Transparent)
         {
-            Stream stream = AssetLoader.Open(new Uri("avares://Crescent.UI/Assets/discord.png"));
+            Stream stream = AssetLoader.Open(new Uri("avares://Crescent.UI/Assets/Icons/discord.png"));
             Image image = new()
             {
                 Source = new Bitmap(stream),

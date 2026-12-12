@@ -8,13 +8,12 @@ using Avalonia.Threading;
 using Crescent.APIs.Discord;
 using Crescent.Plugins;
 using Crescent.UI.ContextMenus;
-using Crescent.UI.Controls.Sidebar;
 using Crescent.UI.Controls.Toasts;
-using Crescent.UI.Dialogs;
 using Crescent.UI.Dialogs.Responses;
 using Crescent.UI.Windows;
 using Silk.Utilities;
 using Crescent.Versioning;
+
 using Version = Crescent.Versioning.Version;
 
 namespace Crescent.UI
@@ -46,10 +45,7 @@ namespace Crescent.UI
         [InitialiseOnLoad]
         public static void Initialise() => Runtime.onCrescentLoaded += args => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
 
-        public override void Initialize()
-        {
-            Styles.Add(new FluentTheme());
-        }
+        public override void Initialize() => Styles.Add(new FluentTheme());
 
         public override async void OnFrameworkInitializationCompleted()
         {
@@ -75,8 +71,7 @@ namespace Crescent.UI
             desktop.MainWindow = MainWindow;
 
             DiscordManager.SetEnabled(Settings.Instance.enableDiscordPresence);
-            ProgressDialog? activeProgressWindow = null;
-            
+
             PluginData.OnToastShow = (title, message, typeName, duration, detail) =>
             {
                 ToastType parsedType = Enum.TryParse(typeName, true, out ToastType result) ? result : ToastType.Info;
@@ -107,72 +102,6 @@ namespace Crescent.UI
                 return inputResult;
             };
 
-            PluginData.OnConflictResolve = async conflicts =>
-            {
-                bool resolutionResult = false;
-                await Dispatcher.UIThread.InvokeAsync(async () =>
-                {
-                    if (desktop.MainWindow is not Window parentWindow) return;
-                    ConflictReportDialog reportDialog = new(conflicts);
-
-                    await reportDialog.ShowDialog(parentWindow);
-                    resolutionResult = reportDialog.conflictsResolved;
-                });
-
-                return resolutionResult;
-            };
-
-            PluginData.OnProgressWindowOpen = async () =>
-            {
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    try
-                    {
-                        activeProgressWindow = new();
-                        activeProgressWindow.Show();
-                    }
-                    catch (Exception exception)
-                    {
-                        Logger.Exception(exception);
-                    }
-                });
-            };
-
-            PluginData.OnProgressWindowUpdate = async (int processedFiles, int totalFiles, string modName, string targetFile) =>
-            {
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    try
-                    {
-                        if (activeProgressWindow != null) activeProgressWindow.UpdateProgress(processedFiles, totalFiles, modName, targetFile);
-                        if (MainWindow.sidebarOverlay != null) MainWindow.sidebarOverlay.UpdateProgress(processedFiles, totalFiles);
-                    }
-                    catch (Exception exception)
-                    {
-                        Logger.Exception(exception);
-                    }
-                }, DispatcherPriority.Background);
-            };
-
-            PluginData.OnProgressWindowClose = async () =>
-            {
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    try
-                    {
-                        activeProgressWindow?.Close();
-                        activeProgressWindow = null;
-
-                        if (MainWindow.sidebarOverlay != null && SidebarOverlay.deploymentProgressBar != null)
-                            SidebarOverlay.deploymentProgressBar.IsVisible = false;
-                    }
-                    catch (Exception exception)
-                    {
-                        Logger.Exception(exception);
-                    }
-                });
-            };
-
             MainWindow.Closing += async (sender, args) =>
             {
                 if (Settings.Instance.saveWindowSize)
@@ -181,7 +110,7 @@ namespace Crescent.UI
                     Settings.Instance.maximised = MainWindow.WindowState == WindowState.Maximized;
                     await Settings.Instance.SaveAsync();
                 }
-                
+
                 if (Settings.Instance.minimiseToTray)
                 {
                     args.Cancel = true;
@@ -196,7 +125,6 @@ namespace Crescent.UI
             });
 
             MainWindow.Show();
-
             Dispatcher.UIThread.Post(async () =>
             {
                 VersionTracker tracker = VersionTracker.Instance;

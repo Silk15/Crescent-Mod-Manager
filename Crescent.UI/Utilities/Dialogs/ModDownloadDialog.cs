@@ -161,7 +161,7 @@ namespace Crescent.UI.Dialogs
                     reqListStack.Children.Add(BuildRequirementRow(requiredNodes[index]));
             }
 
-            ScrollViewer reqScroll = new()
+            MiddleClickScrollViewer reqScroll = new()
             {
                 MaxHeight = 280,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,

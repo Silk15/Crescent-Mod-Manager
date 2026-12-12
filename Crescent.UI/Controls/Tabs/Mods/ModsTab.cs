@@ -15,6 +15,9 @@ namespace Crescent.UI.Controls.Tabs
 {
     public class ModsTab : StackPanel, ISidebarTab
     {
+        const double RealiseTop = -450;
+        const double VirtualizeTop = -800;
+        
         public static List<string> SortOptions => ModsToolbar.SortOptions;
 
         public PluginData? pluginData;
@@ -26,8 +29,9 @@ namespace Crescent.UI.Controls.Tabs
         public TextBlock? titleBlock;
         public Border? listHost;
         public Panel? listPanel;
-        public ScrollViewer? parentScrollViewer;
+        public MiddleClickScrollViewer? parentMiddleClickScrollViewer;
         public ModGridType? currentGridType;
+        public FileSystemWatcher? stagingWatcher;
 
         public string selectedSortOption = "A - Z";
         public string selectedFilterOption = "All";
@@ -37,6 +41,7 @@ namespace Crescent.UI.Controls.Tabs
         public bool hasSyncedThisSession;
         public bool isVirtualisationQueued;
         public CancellationTokenSource? syncCancellationToken;
+        public CancellationTokenSource? watcherDebounceToken;
 
         public int Order => 0;
 
@@ -49,36 +54,36 @@ namespace Crescent.UI.Controls.Tabs
 
         private void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
         {
-            AttachScrollViewer();
+            AttachMiddleClickScrollViewer();
             QueueVirtualisation();
         }
 
         private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
         {
-            if (parentScrollViewer != null)
+            if (parentMiddleClickScrollViewer != null)
             {
-                parentScrollViewer.ScrollChanged -= OnParentScrollChanged;
-                parentScrollViewer.SizeChanged -= OnParentSizeChanged;
-                parentScrollViewer = null;
+                parentMiddleClickScrollViewer.ScrollChanged -= OnParentScrollChanged;
+                parentMiddleClickScrollViewer.SizeChanged -= OnParentSizeChanged;
+                parentMiddleClickScrollViewer = null;
             }
         }
 
-        private void AttachScrollViewer()
+        private void AttachMiddleClickScrollViewer()
         {
-            ScrollViewer? found = this.FindAncestorOfType<ScrollViewer>();
-            if (ReferenceEquals(parentScrollViewer, found)) return;
+            MiddleClickScrollViewer? found = this.FindAncestorOfType<MiddleClickScrollViewer>();
+            if (ReferenceEquals(parentMiddleClickScrollViewer, found)) return;
 
-            if (parentScrollViewer != null)
+            if (parentMiddleClickScrollViewer != null)
             {
-                parentScrollViewer.ScrollChanged -= OnParentScrollChanged;
-                parentScrollViewer.SizeChanged -= OnParentSizeChanged;
+                parentMiddleClickScrollViewer.ScrollChanged -= OnParentScrollChanged;
+                parentMiddleClickScrollViewer.SizeChanged -= OnParentSizeChanged;
             }
 
-            parentScrollViewer = found;
-            if (parentScrollViewer != null)
+            parentMiddleClickScrollViewer = found;
+            if (parentMiddleClickScrollViewer != null)
             {
-                parentScrollViewer.ScrollChanged += OnParentScrollChanged;
-                parentScrollViewer.SizeChanged += OnParentSizeChanged;
+                parentMiddleClickScrollViewer.ScrollChanged += OnParentScrollChanged;
+                parentMiddleClickScrollViewer.SizeChanged += OnParentSizeChanged;
             }
         }
 
@@ -100,9 +105,9 @@ namespace Crescent.UI.Controls.Tabs
         public void UpdateVirtualisation()
         {
             if (pluginData == null || listPanel == null || renderedMods.Count == 0) return;
-            AttachScrollViewer();
+            AttachMiddleClickScrollViewer();
 
-            if (parentScrollViewer == null)
+            if (parentMiddleClickScrollViewer == null)
             {
                 int initialCount = Math.Min(renderedMods.Count, 24);
                 for (int index = 0; index < renderedMods.Count; index++)
@@ -114,16 +119,14 @@ namespace Crescent.UI.Controls.Tabs
                 return;
             }
 
-            Point? listOrigin = listPanel.TranslatePoint(new Point(0, 0), parentScrollViewer);
+            Point? listOrigin = listPanel.TranslatePoint(new Point(0, 0), parentMiddleClickScrollViewer);
             if (listOrigin == null) return;
 
             double listTopInViewport = listOrigin.Value.Y;
-            double viewportHeight = parentScrollViewer.Bounds.Height;
+            double viewportHeight = parentMiddleClickScrollViewer.Bounds.Height;
             if (viewportHeight <= 0) viewportHeight = 900;
-
-            double realiseTop = -450;
+            
             double realiseBottom = viewportHeight + 450;
-            double virtualizeTop = -800;
             double virtualizeBottom = viewportHeight + 800;
 
             for (int index = 0; index < renderedMods.Count; index++)
@@ -141,10 +144,10 @@ namespace Crescent.UI.Controls.Tabs
                 double modHeight = bounds.Height > 0 ? bounds.Height : mod.GetEstimatedHeight(pluginData.modGridType);
                 double modBottom = modTop + modHeight;
 
-                if (modBottom >= realiseTop && modTop <= realiseBottom)
+                if (modBottom >= RealiseTop && modTop <= realiseBottom)
                     mod.Realise(pluginData.modGridType);
                 
-                else if (modBottom < virtualizeTop || modTop > virtualizeBottom)
+                else if (modBottom < VirtualizeTop || modTop > virtualizeBottom)
                     mod.Virtualise(pluginData.modGridType);
             }
         }
@@ -169,9 +172,7 @@ namespace Crescent.UI.Controls.Tabs
 
             this.pluginData = pluginData;
             this.sidebarOverlay = sidebarOverlay;
-
             if (isMigrating) return;
-
             isMigrating = true;
             try
             {
@@ -182,9 +183,49 @@ namespace Crescent.UI.Controls.Tabs
                 isMigrating = false;
             }
 
+            SetupStagingWatcher(pluginData.StagingPath);
             isSetup = false;
             hasSyncedThisSession = false;
             Setup();
+        }
+        
+        private void SetupStagingWatcher(string? stagingPath)
+        {
+            stagingWatcher?.Dispose();
+            stagingWatcher = null;
+
+            if (string.IsNullOrEmpty(stagingPath) || !Directory.Exists(stagingPath))
+                return;
+
+            stagingWatcher = new FileSystemWatcher(stagingPath)
+            {
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size,
+                IncludeSubdirectories = false,
+                EnableRaisingEvents = true
+            };
+
+            stagingWatcher.Changed += OnStagingDirectoryChanged;
+            stagingWatcher.Created += OnStagingDirectoryChanged;
+            stagingWatcher.Deleted += OnStagingDirectoryChanged;
+            stagingWatcher.Renamed += OnStagingDirectoryChanged;
+        }
+
+        private void OnStagingDirectoryChanged(object sender, FileSystemEventArgs e)
+        {
+            watcherDebounceToken?.Cancel();
+            watcherDebounceToken = new CancellationTokenSource();
+            CancellationToken token = watcherDebounceToken.Token;
+
+            Task.Delay(250, token).ContinueWith(t =>
+            {
+                if (t.IsCanceled) return;
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (isMigrating) return;
+                    hasSyncedThisSession = false;
+                    RenderMods();
+                });
+            }, TaskScheduler.Default);
         }
 
         public void OnClick()
@@ -229,7 +270,10 @@ namespace Crescent.UI.Controls.Tabs
             Spacing = 15;
             Background = Brushes.Transparent;
 
-            StackPanel mainPanel = new() { Spacing = 10 };
+            StackPanel mainPanel = new()
+            {
+                Spacing = 10 
+            };
 
             titleBlock = new()
             {
@@ -265,7 +309,7 @@ namespace Crescent.UI.Controls.Tabs
             }
 
             currentGridType = pluginData.modGridType;
-            listPanel = ModLayouts.Get(pluginData.modGridType).CreateContainer();
+            listPanel = ModLayouts.Get(pluginData.modGridType).GetContainer();
             listHost = new() { Child = listPanel };
             Children.Add(listHost);
 
@@ -325,7 +369,7 @@ namespace Crescent.UI.Controls.Tabs
             if (currentGridType != pluginData.modGridType || listPanel == null)
             {
                 currentGridType = pluginData.modGridType;
-                listPanel = ModLayouts.Get(pluginData.modGridType).CreateContainer();
+                listPanel = ModLayouts.Get(pluginData.modGridType).GetContainer();
                 listHost.Child = listPanel;
             }
 
@@ -334,7 +378,6 @@ namespace Crescent.UI.Controls.Tabs
             bool isDefaultProfile = string.Equals(pluginData.selectedProfileName, PluginData.Default, StringComparison.OrdinalIgnoreCase);
             List<RenderedMod> matchingMods = new();
             HashSet<RenderedMod> seenControls = new();
-
             if (isDefaultProfile)
             {
                 for (int index = 0; index < pluginData.installedMods.Count; index++)
@@ -395,13 +438,13 @@ namespace Crescent.UI.Controls.Tabs
         {
             return sortMode switch
             {
-                "Z - A" => items.OrderByDescending(item => item.cleanName, StringComparer.OrdinalIgnoreCase).ToList(),
-                "Managed First" => items.OrderBy(item => item.modData.isManual).ThenBy(item => item.cleanName, StringComparer.OrdinalIgnoreCase).ToList(),
-                "Manual First" => items.OrderByDescending(item => item.modData.isManual).ThenBy(item => item.cleanName, StringComparer.OrdinalIgnoreCase).ToList(),
-                "Enabled First" => items.OrderByDescending(item => pluginData!.SelectedProfile.IsModEnabled(item.modData)).ThenBy(item => item.cleanName, StringComparer.OrdinalIgnoreCase).ToList(),
-                "Deployed First" => items.OrderByDescending(item => item.modData.isDeployed).ThenBy(item => item.cleanName, StringComparer.OrdinalIgnoreCase).ToList(),
-                "Update Available" => items.OrderByDescending(item => item.modData.UpdateAvailable).ThenBy(item => item.cleanName, StringComparer.OrdinalIgnoreCase).ToList(),
-                _ => items.OrderBy(item => item.cleanName, StringComparer.OrdinalIgnoreCase).ToList()
+                "Z - A" => items.OrderByDescending(item => item.cleanName).ToList(),
+                "Managed First" => items.OrderBy(item => item.modData.isManual).ThenBy(item => item.cleanName).ToList(),
+                "Manual First" => items.OrderByDescending(item => item.modData.isManual).ThenBy(item => item.cleanName).ToList(),
+                "Enabled First" => items.OrderByDescending(item => pluginData!.SelectedProfile.IsModEnabled(item.modData)).ThenBy(item => item.cleanName).ToList(),
+                "Deployed First" => items.OrderByDescending(item => item.modData.isDeployed).ThenBy(item => item.cleanName).ToList(),
+                "Update Available" => items.OrderByDescending(item => item.modData.UpdateAvailable).ThenBy(item => item.cleanName).ToList(),
+                _ => items.OrderBy(item => item.cleanName).ToList()
             };
         }
     }

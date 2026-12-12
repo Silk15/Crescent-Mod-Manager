@@ -6,7 +6,7 @@ namespace Crescent.Plugins
     public class FileDeployer : Deployer
     {
         public List<string> RootFolders { get; set; } = new();
-        public Dictionary<string, string> ExtensionRoutes { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, string> ExtensionRoutes { get; set; } = new();
 
         public FileDeployer(PluginData pluginData) : base(pluginData) { }
 
@@ -31,7 +31,6 @@ namespace Crescent.Plugins
 
             plugin.SetLoadOrder();
             List<ModData> modsInLoadOrder = plugin.installedMods.OrderBy(mod => mod.loadOrder).ToList();
-
             await Task.Run(() =>
             {
                 for (int index = 0; index < modsInLoadOrder.Count; index++)
@@ -50,11 +49,9 @@ namespace Crescent.Plugins
                     }
 
                     SetModState(mod, manualFolder);
-
                     string stagingSubFolder = mod.isManual ? manualFolder : plugin.StagingPath;
                     string cleanName = ModData.StripArchiveExtension(mod.modName);
                     string modStagingDirectory = GetStagingFolder(mod, stagingSubFolder, cleanName);
-
                     try
                     {
                         ExtractMod(mod, stagingSubFolder, archiveFolder, modStagingDirectory);
@@ -74,9 +71,7 @@ namespace Crescent.Plugins
 
             if (deploymentQueue.Count == 0)
             {
-                if (PluginData.OnProgressWindowClose != null)
-                    await PluginData.OnProgressWindowClose.Invoke();
-
+                if (PluginData.OnProgressWindowClose != null) await PluginData.OnProgressWindowClose.Invoke();
                 FinishEmptyDeployment();
                 return;
             }
@@ -115,9 +110,7 @@ namespace Crescent.Plugins
                     bool shouldUpdate = processedFiles == 1 || processedFiles == totalFiles || processedFiles % updateInterval == 0;
                     if (shouldUpdate)
                     {
-                        if (PluginData.OnProgressWindowUpdate != null)
-                            await PluginData.OnProgressWindowUpdate.Invoke(processedFiles, totalFiles, item.modName, item.targetFile);
-
+                        if (PluginData.OnProgressWindowUpdate != null) await PluginData.OnProgressWindowUpdate.Invoke(processedFiles, totalFiles, item.modName, item.targetFile);
                         PluginData.UpdateProgressToast(processedFiles, totalFiles, item.modName, item.targetFile);
                     }
 
@@ -202,7 +195,7 @@ namespace Crescent.Plugins
 
             if (RootFolders.Count > 0)
             {
-                bool hasRootFolderAtTop = Directory.GetDirectories(modStagingDirectory).Select(directory => Path.GetFileName(directory)).Any(folderName => RootFolders.Contains(folderName, StringComparer.OrdinalIgnoreCase));
+                bool hasRootFolderAtTop = Directory.GetDirectories(modStagingDirectory).Select(directory => Path.GetFileName(directory)).Any(folderName => RootFolders.Contains(folderName));
                 if (!hasRootFolderAtTop)
                 {
                     string[] allDirectories = Directory.GetDirectories(modStagingDirectory, "*", SearchOption.AllDirectories);
@@ -211,7 +204,7 @@ namespace Crescent.Plugins
                     for (int index = 0; index < allDirectories.Length; index++)
                     {
                         string folderName = Path.GetFileName(allDirectories[index]);
-                        if (RootFolders.Contains(folderName, StringComparer.OrdinalIgnoreCase))
+                        if (RootFolders.Contains(folderName))
                         {
                             nestedRootParent = Path.GetDirectoryName(allDirectories[index]);
                             break;
@@ -278,7 +271,7 @@ namespace Crescent.Plugins
         {
             try
             {
-                HashSet<string> pathsToRemove = new(mod.ownedFiles, StringComparer.OrdinalIgnoreCase);
+                HashSet<string> pathsToRemove = new(mod.ownedFiles);
                 string stagingSubFolder = mod.isManual ? Path.Combine(plugin.StagingPath, PluginData.Manual) : plugin.StagingPath;
                 string cleanName = ModData.StripArchiveExtension(mod.modName);
                 string modStagingDirectory = GetStagingFolder(mod, stagingSubFolder, cleanName);
@@ -326,7 +319,7 @@ namespace Crescent.Plugins
             }
         }
 
-        public virtual ModData? GetWinner(string relativePath, ModData excludedMod) => plugin.installedMods.Where(candidate => candidate != excludedMod && candidate.isDeployed && plugin.SelectedProfile.IsModEnabled(candidate) && candidate.ownedFiles.Contains(relativePath, StringComparer.OrdinalIgnoreCase)).OrderByDescending(candidate => candidate.loadOrder).FirstOrDefault();
+        public virtual ModData? GetWinner(string relativePath, ModData excludedMod) => plugin.installedMods.Where(candidate => candidate != excludedMod && candidate.isDeployed && plugin.SelectedProfile.IsModEnabled(candidate) && candidate.ownedFiles.Contains(relativePath)).OrderByDescending(candidate => candidate.loadOrder).FirstOrDefault();
 
         public virtual string GetModSourceFile(ModData mod, string relativePath)
         {
@@ -350,12 +343,11 @@ namespace Crescent.Plugins
 
         public virtual HashSet<string> GetKnownOwnedFiles()
         {
-            HashSet<string> knownFiles = new(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> knownFiles = new();
             for (int modIndex = 0; modIndex < plugin.installedMods.Count; modIndex++)
             {
                 ModData mod = plugin.installedMods[modIndex];
-                for (int fileIndex = 0; fileIndex < mod.ownedFiles.Count; fileIndex++)
-                    knownFiles.Add(mod.ownedFiles[fileIndex]);
+                for (int fileIndex = 0; fileIndex < mod.ownedFiles.Count; fileIndex++) knownFiles.Add(mod.ownedFiles[fileIndex]);
             }
 
             return knownFiles;

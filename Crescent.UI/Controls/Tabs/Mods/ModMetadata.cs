@@ -10,7 +10,7 @@ namespace Crescent.UI.Controls.Tabs
 {
     public static class ModMetadata
     {
-        private static readonly ConcurrentDictionary<string, Bitmap> ThumbnailCache = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<string, Bitmap> ThumbnailCache = new();
 
         public static bool TryGetThumbnail(string apiName, string nexusId, out Bitmap? bitmap)
         {

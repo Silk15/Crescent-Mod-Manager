@@ -19,7 +19,7 @@ namespace Crescent.UI.Controls.Tabs
     public class ConsoleTab : Grid, ISidebarTab
     {
         public TextBlock? consoleOutput;
-        public ScrollViewer? consoleScrollViewer;
+        public MiddleClickScrollViewer? consoleMiddleClickScrollViewer;
         public TextBlock? statusBadge;
         public TextBlock? playtimeBlock;
         public CrescentButton? launchButton;
@@ -229,7 +229,7 @@ namespace Crescent.UI.Controls.Tabs
                 TextWrapping = TextWrapping.Wrap
             };
 
-            consoleScrollViewer = new()
+            consoleMiddleClickScrollViewer = new()
             {
                 Content = consoleOutput,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -248,7 +248,7 @@ namespace Crescent.UI.Controls.Tabs
                         new GradientStop(Colors.MainPanelEnd.Color, 1)
                     }
                 },
-                Child = consoleScrollViewer,
+                Child = consoleMiddleClickScrollViewer,
                 CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(15),
                 Margin = new Thickness(0, 0, 10, 0),
@@ -308,7 +308,7 @@ namespace Crescent.UI.Controls.Tabs
                 consoleOutput.Text = string.Join("\n", matchingLines);
             }
 
-            if (Settings.Instance.autoScrollConsole) consoleScrollViewer?.ScrollToEnd();
+            if (Settings.Instance.autoScrollConsole) consoleMiddleClickScrollViewer?.ScrollToEnd();
         }
 
         #endregion

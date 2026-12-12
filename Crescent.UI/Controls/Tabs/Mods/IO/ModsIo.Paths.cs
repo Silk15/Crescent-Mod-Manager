@@ -64,7 +64,7 @@ namespace Crescent.UI.Controls.Tabs
 
         public static HashSet<string> GetArchiveFileNames(PluginData pluginData)
         {
-            HashSet<string> archiveFiles = new(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> archiveFiles = new();
             string archiveDirectory = Path.Combine(pluginData.StagingPath, PluginData.Archive);
             if (!Directory.Exists(archiveDirectory)) return archiveFiles;
 

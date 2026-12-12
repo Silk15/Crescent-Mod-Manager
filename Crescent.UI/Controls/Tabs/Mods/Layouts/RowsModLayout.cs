@@ -14,9 +14,9 @@ namespace Crescent.UI.Controls.Tabs.Layouts
         public Thickness Margin => new(0);
         public bool CanShowThumbnail(bool hasImage) => hasImage;
 
-        public Panel CreateContainer() => new StackPanel { Spacing = 6 };
+        public Panel GetContainer() => new StackPanel { Spacing = 6 };
 
-        public Panel BuildMod(RenderedMod mod)
+        public Panel GetMod(RenderedMod mod)
         {
             ModLayouts.DetachControls(mod);
 

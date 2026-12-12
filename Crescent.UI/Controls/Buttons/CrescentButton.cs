@@ -18,6 +18,8 @@ namespace Crescent.UI.Controls
         
         public virtual bool UseBorder { get; set; } = true;
         public bool Scale { get; set; } = true;
+        
+        public new bool IsEnabled { get; set; } = true;
 
         public event Action onClick;
         
@@ -62,6 +64,7 @@ namespace Crescent.UI.Controls
         protected override void OnPointerEntered(PointerEventArgs evt)
         {
             base.OnPointerEntered(evt);
+            if (!IsEnabled) return;
             if (Scale) RenderTransform = new ScaleTransform(HoverScale, HoverScale);
             Background = Colors.Hover;
         }
@@ -69,6 +72,7 @@ namespace Crescent.UI.Controls
         protected override void OnPointerExited(PointerEventArgs evt)
         {
             base.OnPointerExited(evt);
+            if (!IsEnabled) return;
             if (Scale) RenderTransform = new ScaleTransform(1.0, 1.0);
             Background = GetBackground();
         }
@@ -76,6 +80,7 @@ namespace Crescent.UI.Controls
         protected override void OnPointerPressed(PointerPressedEventArgs evt)
         {
             base.OnPointerPressed(evt);
+            if (!IsEnabled) return;
             if (evt.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             {
                 if (Scale) RenderTransform = new ScaleTransform(PressedScale, PressedScale);
@@ -89,6 +94,7 @@ namespace Crescent.UI.Controls
         protected override void OnPointerReleased(PointerReleasedEventArgs evt)
         {
             base.OnPointerReleased(evt);
+            if (!IsEnabled) return;
             if (evt.InitialPressMouseButton == MouseButton.Left)
             {
                 float value = IsPointerOver ? HoverScale : 1.0f;

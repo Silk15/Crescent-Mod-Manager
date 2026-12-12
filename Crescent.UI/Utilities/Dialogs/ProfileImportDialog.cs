@@ -64,7 +64,7 @@ namespace Crescent.UI.Dialogs
                 Spacing = 6
             };
 
-            ScrollViewer detailsScrollViewer = new()
+            MiddleClickScrollViewer detailsMiddleClickScrollViewer = new()
             {
                 Height = 220,
                 Content = detailsPanel,
@@ -88,7 +88,7 @@ namespace Crescent.UI.Dialogs
                 Padding = new Thickness(10)
             };
 
-            border.Child = detailsScrollViewer;
+            border.Child = detailsMiddleClickScrollViewer;
             
             mainPanel.Children.Add(statusBlock);
             mainPanel.Children.Add(border);

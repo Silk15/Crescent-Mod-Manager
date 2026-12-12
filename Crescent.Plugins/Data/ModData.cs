@@ -200,7 +200,7 @@ namespace Crescent.Plugins
         {
             if (string.IsNullOrEmpty(stagingPath)) return;
 
-            HashSet<string> candidateNames = new(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> candidateNames = new();
             if (!string.IsNullOrEmpty(modName))
             {
                 candidateNames.Add(modName);

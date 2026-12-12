@@ -10,6 +10,7 @@ namespace Crescent.UI
 
         private static Settings? instance;
         
+        public bool confirmDependenciesBeforeInstall = true;
         public bool enableDiscordPresence;
         public bool autoDeployOnDownload = true;
         public bool autoResolveConflicts;

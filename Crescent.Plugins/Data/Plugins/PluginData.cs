@@ -146,7 +146,7 @@ namespace Crescent.Plugins
 
         public Dictionary<string, List<ModData>> GetConflicts()
         {
-            Dictionary<string, List<ModData>> files = new(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, List<ModData>> files = new();
             foreach (ModData modData in installedMods)
             {
                 if (!SelectedProfile.IsModEnabled(modData)) continue;
@@ -158,7 +158,7 @@ namespace Crescent.Plugins
                 }
             }
 
-            Dictionary<string, List<ModData>> conflicts = new(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, List<ModData>> conflicts = new();
             foreach (KeyValuePair<string, List<ModData>> filePair in files)
                 if (filePair.Value.Count > 1)
                     conflicts[filePair.Key] = filePair.Value;

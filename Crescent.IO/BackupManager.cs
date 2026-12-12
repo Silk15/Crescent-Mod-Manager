@@ -5,7 +5,7 @@ namespace Crescent.IO
 {
     public class BackupManager
     {
-        public HashSet<string> backedUpFiles = new(StringComparer.OrdinalIgnoreCase);
+        public HashSet<string> backedUpFiles = new();
 
         public string BackupFolderName => ".backups";
 
@@ -23,7 +23,7 @@ namespace Crescent.IO
             {
                 string json = File.ReadAllText(manifestPath);
                 HashSet<string>? loaded = JsonConvert.DeserializeObject<HashSet<string>>(json);
-                if (loaded != null) backedUpFiles = new(loaded, StringComparer.OrdinalIgnoreCase);
+                if (loaded != null) backedUpFiles = new(loaded);
             }
             catch (Exception exception)
             {

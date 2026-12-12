@@ -241,11 +241,12 @@ namespace Crescent.UI.Controls.Sidebar
                 HorizontalAlignment = HorizontalAlignment.Stretch
             };
 
+            ToolTip.SetTip(playButton, "Launches the game with Crescent, unlocking extra logging and info.");
             playButton.onClick += () =>
             {
                 if (string.IsNullOrEmpty(pluginData.ExePath) || !File.Exists(pluginData.ExePath))
                     ToastManager.Show("Executable Not Set", $"Set the executable path for {pluginData.Name} in Settings first!", ToastType.Warning);
-                
+
                 ConsoleTab? consoleTab = GetTab<ConsoleTab>();
                 if (consoleTab == null) return;
 
@@ -273,6 +274,7 @@ namespace Crescent.UI.Controls.Sidebar
                 Width = 105
             };
 
+            ToolTip.SetTip(deployButton, "Deploys and tracks every mod in the current profile, deployed files will remain so until withdrawn. If you launch the game outside of Crescent, mods will still be applied!");
             deployButton.onClick += async () =>
             {
                 if (currentGame == null || !deployButton.IsEnabled) return;
@@ -293,7 +295,6 @@ namespace Crescent.UI.Controls.Sidebar
                     {
                         deployButton.Content = "Deploy";
                         SetActionButtonsEnabled(true);
-                        ShoDeploymentToast(currentGame);
                     });
                 }
             };
@@ -309,6 +310,7 @@ namespace Crescent.UI.Controls.Sidebar
                 Width = 105
             };
 
+            ToolTip.SetTip(withdrawButton, "Withdraws all previously deployed files and mods.");
             withdrawButton.onClick += async () =>
             {
                 if (currentGame == null || !withdrawButton.IsEnabled) return;
@@ -317,7 +319,6 @@ namespace Crescent.UI.Controls.Sidebar
 
                 int deployedBeforeCount = currentGame.installedMods.Count(mod => mod.isDeployed);
                 ToastManager.ShowProgress($"Withdrawing {currentGame.Name}", $"Removing {deployedBeforeCount} deployed mod{(deployedBeforeCount == 1 ? "" : "s")}...", $"Profile: {currentGame.SelectedProfile.name}", 0, true);
-
                 try
                 {
                     await Task.Run(() => currentGame.Withdraw());
@@ -330,7 +331,6 @@ namespace Crescent.UI.Controls.Sidebar
                     {
                         withdrawButton.Content = "Withdraw";
                         SetActionButtonsEnabled(true);
-                        ToastManager.CompleteProgress("Mods Withdrawn", currentGame.DeploymentStatus.Replace("\n", " "), ToastType.Info, 4000, $"{currentGame.Name} • ({currentGame.SelectedProfile.name})");
                     });
                 }
             };

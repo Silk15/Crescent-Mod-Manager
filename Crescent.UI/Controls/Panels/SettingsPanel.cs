@@ -286,6 +286,12 @@ namespace Crescent.UI.Controls.Panels
                 settings.checkUpdatesOnLaunch = value;
                 await settings.SaveAsync();
             }));
+            
+            sectionStack.Children.Add(SettingsUtils.GetToggleRow("Ask to Download Dependencies", "Show a confirmation window before downloading a mod's dependencies", settings.checkUpdatesOnLaunch, async value =>
+            {
+                settings.confirmDependenciesBeforeInstall = value;
+                await settings.SaveAsync();
+            }));
 
             sectionStack.Children.Add(SettingsUtils.GetToggleRow("One-click Updates", "Update mods immediately instead of with a confirmation popup", settings.skipUpdatePopup, async value =>
             {

@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using Crescent.APIs.NexusMods;
 using Crescent.UI.ContextMenus;
 using Crescent.UI.Controls.Toasts;
 using Crescent.UI.Dialogs;
@@ -161,7 +162,7 @@ namespace Crescent.UI.Controls.Tabs.Elements
             block.Inlines?.Clear();
             block.Inlines ??= new InlineCollection();
 
-            Uri iconUri = new($"avares://Crescent.UI/Assets/{assetFileName}", UriKind.Absolute);
+            Uri iconUri = new($"avares://Crescent.UI/Assets/Icons/{assetFileName}", UriKind.Absolute);
             if (AssetLoader.Exists(iconUri))
             {
                 Image iconImage = new()
@@ -194,17 +195,21 @@ namespace Crescent.UI.Controls.Tabs.Elements
 
         public Control GetUpdateControl()
         {
-            if (string.IsNullOrEmpty(modData.url.nexusId))
-                return GetDisconnectedBlock();
+            if (!string.IsNullOrEmpty(modData.url.nexusId))
+            {
+                if (!modData.HasCheckedForUpdate)
+                    return GetCheckButton();
 
-            if (!modData.HasCheckedForUpdate)
-                return GetCheckButton();
+                if (modData.HasValidNexusData && modData.UpdateAvailable)
+                    return GetUpdateButton();
+            }
 
-            if (!modData.HasValidNexusData)
-                return GetInvalidBlock();
-
-            if (modData.UpdateAvailable) return GetUpdateButton();
-            return new Control { IsVisible = false, Width = 0, Height = 0 };
+            return new Control
+            {
+                IsVisible = false,
+                Width = 0,
+                Height = 0
+            };
         }
 
         public TextBlock GetVersionTextBlock()
@@ -279,15 +284,26 @@ namespace Crescent.UI.Controls.Tabs.Elements
 
         public CrescentButton GetUpdateButton()
         {
-            string cleanLatestVersion = (modData.LatestVersion ?? string.Empty).Trim().TrimStart('v', 'V');
-            CrescentButton updateButton = new(ButtonStyle.Translucent)
-            {
-                Content = "Update",
-                Width = 85,
-                HorizontalAlignment = HorizontalAlignment.Center
-            };
-
-            if (!string.IsNullOrEmpty(cleanLatestVersion)) ToolTip.SetTip(updateButton, $"Update to v{cleanLatestVersion}");
+            CrescentButton updateButton;
+            if (NexusUtils.IsPremiumUser)
+                updateButton = new(ButtonStyle.Translucent)
+                {
+                    Content = "Update",
+                    Width = 85,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    IsEnabled = NexusUtils.IsPremiumUser,
+                };
+            else
+                updateButton = new(Colors.ButtonDisabled)
+                {
+                    Content = "Update",
+                    Width = 85,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    IsEnabled = NexusUtils.IsPremiumUser,
+                    Foreground = Brushes.DarkGray,
+                };
+            
+            ToolTip.SetTip(updateButton, NexusUtils.IsPremiumUser ? "Downloads and extracts the latest version on this mod's page." : "This feature requires Nexus Premium!");
             updateButton.onClick += async () =>
             {
                 try
@@ -334,6 +350,7 @@ namespace Crescent.UI.Controls.Tabs.Elements
                 Margin = new Thickness(10, 0, 0, 0)
             };
 
+            ToolTip.SetTip(manualButton, "Manual mods will have their files copied over directly and tracked. \n\nManaged mods will use symbolic link to create \"pointers\" to the files, allowing for easier updates and tracking.");
             manualButton.onClick += async () =>
             {
                 try
@@ -368,30 +385,57 @@ namespace Crescent.UI.Controls.Tabs.Elements
                 Height = 28,
                 Padding = new Thickness(5),
                 VerticalAlignment = VerticalAlignment.Center,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                IsVisible = !string.IsNullOrEmpty(modData.url.nexusId)
+                HorizontalAlignment = HorizontalAlignment.Center
             };
 
-            Uri iconUri = new("avares://Crescent.UI/Assets/link.png", UriKind.Absolute);
-            if (AssetLoader.Exists(iconUri))
-            {
-                Image iconImage = new()
-                {
-                    Source = new Bitmap(AssetLoader.Open(iconUri))
-                };
-
-                RenderOptions.SetBitmapInterpolationMode(iconImage, BitmapInterpolationMode.HighQuality);
-                linkButton.Content = iconImage;
-            }
-
-            ToolTip.SetTip(linkButton, "Open on Nexus Mods");
             linkButton.onClick += () =>
             {
                 if (string.IsNullOrEmpty(modData.url.nexusId) || string.IsNullOrEmpty(pluginData.API.Name)) return;
                 $"https://www.nexusmods.com/{pluginData.API.Name}/mods/{modData.url.nexusId}".TryOpen();
             };
 
+            UpdateNexusButtonState(linkButton);
             return linkButton;
+        }
+
+        public void UpdateNexusButtonState(Button? button = null)
+        {
+            button ??= nexusButton;
+            if (button == null) return;
+
+            bool hasId = !string.IsNullOrEmpty(modData.url.nexusId);
+            bool isInvalid = hasId && modData.HasCheckedForUpdate && !modData.HasValidNexusData;
+
+            string iconName;
+            string tooltip;
+
+            if (!hasId)
+            {
+                iconName = "disconnected.png";
+                tooltip = "Disconnected from Nexus Mods";
+            }
+            else if (isInvalid)
+            {
+                iconName = "warning.png";
+                tooltip = "Invalid Nexus data";
+            }
+            else
+            {
+                iconName = "link.png";
+                tooltip = "Open on Nexus Mods";
+            }
+
+            button.IsEnabled = hasId;
+            Uri iconUri = new($"avares://Crescent.UI/Assets/Icons/{iconName}", UriKind.Absolute);
+            Image iconImage = new()
+            {
+                Source = new Bitmap(AssetLoader.Open(iconUri)),
+            };
+
+            RenderOptions.SetBitmapInterpolationMode(iconImage, BitmapInterpolationMode.HighQuality);
+            button.Content = iconImage;
+
+            ToolTip.SetTip(button, tooltip);
         }
 
         public Button GetFoldoutButton()
@@ -420,7 +464,7 @@ namespace Crescent.UI.Controls.Tabs.Elements
 
         public Button GetMenuButton()
         {
-            CrescentButton menuButton = new(ButtonStyle.Translucent)
+            CrescentButton menuButton = new(ButtonStyle.Transparent)
             {
                 Content = "⋮",
                 Width = 32,

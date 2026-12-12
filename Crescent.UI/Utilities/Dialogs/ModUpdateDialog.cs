@@ -147,7 +147,7 @@ namespace Crescent.UI.Dialogs
             string cleanedDescription = NexusUtils.TrimNexusFormatting(modData.LatestFileDescription);
             string cleanedChangelog = NexusUtils.TrimNexusFormatting(modData.LatestChangelog);
 
-            ScrollViewer descriptionScrollViewer = new()
+            MiddleClickScrollViewer descriptionMiddleClickScrollViewer = new()
             {
                 Height = 100,
                 Content = new TextBlock
@@ -158,7 +158,7 @@ namespace Crescent.UI.Dialogs
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto
             };
             
-            ScrollViewer changelogScrollViewer = new()
+            MiddleClickScrollViewer changelogMiddleClickScrollViewer = new()
             {
                 Height = 100,
                 Content = new TextBlock
@@ -169,8 +169,8 @@ namespace Crescent.UI.Dialogs
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto
             };
             
-            panel.Children.Add(descriptionScrollViewer);
-            panel.Children.Add(changelogScrollViewer);
+            panel.Children.Add(descriptionMiddleClickScrollViewer);
+            panel.Children.Add(changelogMiddleClickScrollViewer);
             border.Child = panel;
             
             panel.Children.Add(new TextBlock

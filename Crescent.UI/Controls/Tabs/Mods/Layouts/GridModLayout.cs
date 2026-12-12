@@ -14,14 +14,14 @@ namespace Crescent.UI.Controls.Tabs.Layouts
         public Thickness Margin => new(4);
         public bool CanShowThumbnail(bool hasImage) => true;
 
-        public Panel CreateContainer() => new ModGrid
+        public Panel GetContainer() => new ModGrid
         {
             MinColumnWidth = 265,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Top
         };
 
-        public Panel BuildMod(RenderedMod mod)
+        public Panel GetMod(RenderedMod mod)
         {
             ModLayouts.DetachControls(mod);
 

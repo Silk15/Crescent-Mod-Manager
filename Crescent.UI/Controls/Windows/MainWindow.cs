@@ -25,7 +25,7 @@ namespace Crescent.UI.Windows
         public const string IconUri = "avares://Crescent.UI/Assets/crescent.ico";
         public static readonly string TitleText = $"Crescent Mod Manager ({Runtime.Current.Version})";
 
-        public ScrollViewer? pageScrollViewer;
+        public MiddleClickScrollViewer? pageMiddleClickScrollViewer;
         public Grid? contentGrid;
         public Grid? mainGrid;
         public Grid? backgroundGrid;
@@ -89,8 +89,8 @@ namespace Crescent.UI.Windows
         
         public void SetPageContent(Control content)
         {
-            if (pageScrollViewer == null) return;
-            pageScrollViewer.Content = content;
+            if (pageMiddleClickScrollViewer == null) return;
+            pageMiddleClickScrollViewer.Content = content;
         }
 
         public void SetPluginCallbacks()
@@ -330,25 +330,26 @@ namespace Crescent.UI.Windows
             Grid.SetRow(gameTabBar, 0);
             contentGrid.Children.Add(gameTabBar);
 
-            ScrollViewer scrollViewer = GetPageScrollViewer();
-            Grid.SetRow(scrollViewer, 1);
-            contentGrid.Children.Add(scrollViewer);
+            MiddleClickScrollViewer MiddleClickScrollViewer = GetPageMiddleClickScrollViewer();
+            Grid.SetRow(MiddleClickScrollViewer, 1);
+            contentGrid.Children.Add(MiddleClickScrollViewer);
 
             return contentGrid;
         }
 
-        public ScrollViewer GetPageScrollViewer()
+        public MiddleClickScrollViewer GetPageMiddleClickScrollViewer()
         {
             libraryPanel = new();
             libraryPanel.onPluginClicked += OnPluginClicked;
-            pageScrollViewer = new()
+            pageMiddleClickScrollViewer = new()
             {
                 Margin = new(0),
                 Padding = new(0, 0, 0, 28),
-                Content = libraryPanel
+                Content = libraryPanel,
+                
             };
 
-            return pageScrollViewer;
+            return pageMiddleClickScrollViewer;
         }
 
         public SidebarOverlay GetSidebarOverlay()

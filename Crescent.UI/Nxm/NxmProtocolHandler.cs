@@ -1,11 +1,13 @@
 using System.IO.Pipes;
 using System.Text;
 using System.Text.RegularExpressions;
+using Avalonia.Controls;
 using Avalonia.Threading;
 using Crescent.APIs.NexusMods;
 using Crescent.Plugins;
 using Crescent.UI.Controls.Toasts;
 using Crescent.UI.Dialogs;
+using Crescent.UI.Dialogs.Responses;
 using Microsoft.Win32;
 using Newtonsoft.Json.Linq;
 using Silk.Utilities;
@@ -47,16 +49,24 @@ namespace Crescent.UI.Nxm
             CancellationToken token = pipeServerCancellation.Token;
             Task.Run(async () =>
             {
+                await using NamedPipeServerStream server = new(PipeName, PipeDirection.In, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+                Logger.Log($"[NXM] Pipe server listening on {PipeName}", false);
                 while (!token.IsCancellationRequested)
                 {
                     try
                     {
-                        await using NamedPipeServerStream server = new(PipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
                         await server.WaitForConnectionAsync(token);
 
-                        using StreamReader reader = new(server, Encoding.UTF8);
-                        string message = await reader.ReadToEndAsync(token);
-                        if (!string.IsNullOrWhiteSpace(message)) DownloadUrlOrNxmAsync(message.Trim()).FireAndForget();
+                        using (StreamReader reader = new(server, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, bufferSize: 1024, leaveOpen: true))
+                        {
+                            string message = await reader.ReadToEndAsync(token);
+                            Logger.Log($"[NXM] Pipe received: \"{message}\"", false);
+                            if (!string.IsNullOrWhiteSpace(message))
+                            {
+                                string trimmed = message.Trim();
+                                Dispatcher.UIThread.Post(() => DownloadUrlOrNxmAsync(trimmed).FireAndForget());
+                            }
+                        }
                     }
                     catch (OperationCanceledException)
                     {
@@ -66,6 +76,17 @@ namespace Crescent.UI.Nxm
                     {
                         Logger.Exception(exception);
                         await Task.Delay(500, token);
+                    }
+                    finally
+                    {
+                        try
+                        {
+                            server.Disconnect();
+                        }
+                        catch
+                        {
+                            
+                        }
                     }
                 }
             }, token).FireAndForget();
@@ -221,6 +242,27 @@ namespace Crescent.UI.Nxm
                 List<RequirementNode> requirementTree = await GetRequirementsAsync(gameDomain, rootNexusId, pluginData, 0, null, true);
                 List<RequirementNode> flatQueue = FlattenTree(requirementTree);
 
+                List<RequirementNode> dependencies = flatQueue.Where(node => !string.Equals(node.NexusId, rootNexusId, StringComparison.OrdinalIgnoreCase)).ToList();
+
+                if (dependencies.Count > 0 && Settings.Instance.confirmDependenciesBeforeInstall)
+                {
+                    bool installDependencies = await Dispatcher.UIThread.InvokeAsync(async () =>
+                    {
+                        Window? mainWindow = (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow;
+                        if (mainWindow == null) return true;
+
+                        string depList = string.Join("\n", dependencies.Select(d => $"• {d.ModName}"));
+                        string prompt = $"{rootModName} requires {dependencies.Count} additional mod{(dependencies.Count == 1 ? "" : "s")}:\n\n{depList}\n\nInstall dependencies as well?";
+
+                        ConfirmationDialog dialog = new("Install Dependencies?", prompt, showCrescentTextBox: false, defaultValue: "yes");
+                        await dialog.ShowDialog(mainWindow);
+                        return dialog.InputText == "yes";
+                    });
+
+                    if (!installDependencies)
+                        flatQueue.RemoveAll(node => !string.Equals(node.NexusId, rootNexusId, StringComparison.OrdinalIgnoreCase));
+                }
+
                 int downloadedCount = 0;
                 for (int queueIndex = 0; queueIndex < flatQueue.Count; queueIndex++)
                 {
@@ -261,6 +303,21 @@ namespace Crescent.UI.Nxm
                         ModData newModData = new(pluginData, savedFileName, savedPath);
                         pluginData.installedMods.RemoveAll(existing => string.Equals(existing.modName, savedFileName, StringComparison.OrdinalIgnoreCase));
                         pluginData.installedMods.Add(newModData);
+
+                        if (!string.Equals(pluginData.selectedProfileName, PluginData.Default, StringComparison.OrdinalIgnoreCase))
+                        {
+                            bool inProfile = pluginData.SelectedProfile.mods.Any(m => string.Equals(m.modName, savedFileName, StringComparison.OrdinalIgnoreCase));
+
+                            if (!inProfile)
+                            {
+                                pluginData.SelectedProfile.mods.Add(new ProfileModData
+                                {
+                                    modName = savedFileName,
+                                    isEnabled = true
+                                });
+                            }
+                        }
+
                         pluginData.OnModLoaded(newModData);
                         downloadedCount++;
                     }
@@ -293,7 +350,7 @@ namespace Crescent.UI.Nxm
 
         private static async Task<List<RequirementNode>> GetRequirementsAsync(string gameDomain, string nexusId, PluginData pluginData, int depth, HashSet<string>? visited, bool isRoot)
         {
-            visited ??= new(StringComparer.OrdinalIgnoreCase);
+            visited ??= new();
             List<RequirementNode> nodes = new();
             if (visited.Contains(nexusId)) return nodes;
             visited.Add(nexusId);

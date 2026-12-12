@@ -15,6 +15,7 @@ namespace Crescent.UI
         public static readonly SolidColorBrush Separator = new(Color.FromArgb(60, 255, 255, 255));
         public static readonly SolidColorBrush Overlay = new(Color.FromArgb(150, 32, 32, 32));
         public static readonly SolidColorBrush Button = new(Color.FromArgb(90, 60, 60, 60));
+        public static readonly SolidColorBrush ButtonDisabled = new(Color.FromArgb(45, 60, 60, 60));
 
         public static readonly SolidColorBrush Red = new(Avalonia.Media.Colors.IndianRed);
         public static readonly SolidColorBrush Accent = new(Color.Parse("#2E71BE"));

@@ -1,5 +1,7 @@
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -22,7 +24,7 @@ namespace Crescent.UI.Windows
             this.isPostUpdate = isPostUpdate;
             Background = Brushes.Transparent;
             TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent };
-    
+
             Title = isPostUpdate ? $"Updated to Crescent {version.version}" : $"Update Available ({version.version})";
             Width = 500;
             Height = 360;
@@ -70,16 +72,10 @@ namespace Crescent.UI.Windows
                 CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(14),
                 Margin = new Thickness(0, 0, 0, 18),
-                Child = new ScrollViewer
+                Child = new MiddleClickScrollViewer
                 {
                     VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                    Content = new TextBlock
-                    {
-                        Text = string.IsNullOrWhiteSpace(version.releaseNotes) ? "No changelog provided for this release" : version.releaseNotes,
-                        FontSize = 13,
-                        Foreground = Brushes.LightGray,
-                        TextWrapping = TextWrapping.Wrap
-                    }
+                    Content = BuildMarkdownContent(version.releaseNotes)
                 }
             };
             Grid.SetRow(notesBorder, 2);
@@ -142,7 +138,7 @@ namespace Crescent.UI.Windows
             rootGrid.Children.Add(subtitleBlock);
             rootGrid.Children.Add(notesBorder);
             rootGrid.Children.Add(buttonRow);
-            
+
             Border windowFrame = new()
             {
                 Background = Colors.MainGradient,
@@ -154,6 +150,129 @@ namespace Crescent.UI.Windows
             };
 
             return windowFrame;
+        }
+
+        private static Control BuildMarkdownContent(string markdown)
+        {
+            StackPanel root = new() { Spacing = 6 };
+            if (string.IsNullOrWhiteSpace(markdown))
+            {
+                root.Children.Add(new TextBlock
+                {
+                    Text = "No changelog provided for this release",
+                    FontSize = 13,
+                    Foreground = Brushes.LightGray
+                });
+                return root;
+            }
+
+            string[] lines = markdown.Replace("\r\n", "\n").Split('\n');
+            bool lastWasSpacer = true;
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i].TrimEnd();
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    if (!lastWasSpacer)
+                    {
+                        root.Children.Add(new Border { Height = 4 });
+                        lastWasSpacer = true;
+                    }
+                    continue;
+                }
+
+                lastWasSpacer = false;
+
+                if (line.StartsWith("### "))
+                {
+                    root.Children.Add(new TextBlock
+                    {
+                        Text = line[4..].Trim(),
+                        FontSize = 14,
+                        FontWeight = FontWeight.SemiBold,
+                        Foreground = Brushes.White,
+                        Margin = new Thickness(0, 6, 0, 0),
+                        TextWrapping = TextWrapping.Wrap
+                    });
+                }
+                else if (line.StartsWith("## "))
+                {
+                    root.Children.Add(new TextBlock
+                    {
+                        Text = line[3..].Trim(),
+                        FontSize = 15,
+                        FontWeight = FontWeight.Bold,
+                        Foreground = Brushes.White,
+                        Margin = new Thickness(0, 6, 0, 2),
+                        TextWrapping = TextWrapping.Wrap
+                    });
+                }
+                else if (line.StartsWith("# "))
+                {
+                    root.Children.Add(new TextBlock
+                    {
+                        Text = line[2..].Trim(),
+                        FontSize = 17,
+                        FontWeight = FontWeight.Bold,
+                        Foreground = Brushes.White,
+                        Margin = new Thickness(0, 6, 0, 2),
+                        TextWrapping = TextWrapping.Wrap
+                    });
+                }
+                else if (line.TrimStart().StartsWith("- ") || line.TrimStart().StartsWith("* "))
+                {
+                    string bulletText = line.TrimStart()[2..];
+                    TextBlock tb = new()
+                    {
+                        FontSize = 13,
+                        Foreground = Brushes.LightGray,
+                        TextWrapping = TextWrapping.Wrap,
+                        Margin = new Thickness(8, 0, 0, 0)
+                    };
+                    tb.Inlines!.Add(new Run("• "));
+                    AppendFormattedInlines(tb.Inlines, bulletText);
+                    root.Children.Add(tb);
+                }
+                else
+                {
+                    TextBlock tb = new()
+                    {
+                        FontSize = 13,
+                        Foreground = Brushes.LightGray,
+                        TextWrapping = TextWrapping.Wrap
+                    };
+                    AppendFormattedInlines(tb.Inlines!, line);
+                    root.Children.Add(tb);
+                }
+            }
+
+            return root;
+        }
+
+        private static void AppendFormattedInlines(InlineCollection inlines, string text)
+        {
+            MatchCollection matches = Regex.Matches(text, @"(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)");
+            int lastIndex = 0;
+
+            foreach (Match match in matches)
+            {
+                if (match.Index > lastIndex)
+                    inlines.Add(new Run(text[lastIndex..match.Index]));
+
+                string token = match.Value;
+                if (token.StartsWith("**"))
+                    inlines.Add(new Run(token[2..^2]) { FontWeight = FontWeight.Bold, Foreground = Brushes.White });
+                else if (token.StartsWith("`"))
+                    inlines.Add(new Run(token[1..^1]) { FontFamily = new FontFamily("Consolas") });
+                else if (token.StartsWith("*"))
+                    inlines.Add(new Run(token[1..^1]) { FontStyle = FontStyle.Italic });
+
+                lastIndex = match.Index + match.Length;
+            }
+
+            if (lastIndex < text.Length)
+                inlines.Add(new Run(text[lastIndex..]));
         }
 
         public static async Task RunManagerUpdateWithToastsAsync(Version release)

@@ -14,34 +14,39 @@ namespace Crescent
         public static readonly string ManagedPath = Environment.ProcessPath.Replace("Crescent.exe", "");
         public static readonly string GamesPath = Path.Combine(DataPath, "Games");
 
-        public static readonly Dictionary<string, string> AssemblyPath = new(StringComparer.OrdinalIgnoreCase);
+        public static readonly Dictionary<string, string> AssemblyPath = new();
 
         [PublicAPI]
         public static readonly List<IStartupProcess> StartupProcesses = new();
 
         public static event Action<string[]>? onCrescentLoaded;
         
-        public override string Version => "v1.4.4";
+        public override string Version => "v1.4.5";
         
         public static Task Main(string[] args) => new Runtime().LoadAsync(args);
 
         public override async Task LoadAsync(string[] args)
         {
-            await base.LoadAsync(args);
             if (args.Length > 0 && args[0].StartsWith("nxm://", StringComparison.OrdinalIgnoreCase))
             {
                 try
                 {
                     using System.IO.Pipes.NamedPipeClientStream client = new(".", "Crescent_NXM_Pipe", System.IO.Pipes.PipeDirection.Out);
-                    client.Connect(400);
+                    client.Connect(1500);
                     byte[] payload = Encoding.UTF8.GetBytes(args[0]);
                     client.Write(payload, 0, payload.Length);
                     client.Flush();
+                    
+                    if (OperatingSystem.IsWindows()) client.WaitForPipeDrain();
                     return;
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Logger.Exception(ex);
+                }
             }
-            
+
+            await base.LoadAsync(args);
             await LoadAssembliesAsync();
             try
             {
@@ -51,7 +56,7 @@ namespace Crescent
             {
                 Logger.Exception(ex);
             }
-            
+
             await Task.Delay(-1);
         }
 

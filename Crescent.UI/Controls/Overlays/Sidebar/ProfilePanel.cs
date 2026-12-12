@@ -48,7 +48,7 @@ namespace Crescent.UI.Controls.Sidebar
                 Margin = new(4)
             };
 
-            ScrollViewer profileScrollViewer = new()
+            MiddleClickScrollViewer profileMiddleClickScrollViewer = new()
             {
                 Content = gridHost,
                 MaxHeight = 200,
@@ -60,7 +60,7 @@ namespace Crescent.UI.Controls.Sidebar
             renderProfiles = () => RenderProfiles(pluginData, gridHost);
 
             contentStack.Children.Add(headerGrid);
-            contentStack.Children.Add(profileScrollViewer);
+            contentStack.Children.Add(profileMiddleClickScrollViewer);
             Child = contentStack;
 
             renderProfiles.Invoke();

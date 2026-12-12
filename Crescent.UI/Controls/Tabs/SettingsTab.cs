@@ -35,10 +35,7 @@ namespace Crescent.UI.Controls.Tabs
             Setup();
         }
 
-        public void OnClick()
-        {
-            Refresh();
-        }
+        public void OnClick() => Refresh();
 
         public void Refresh()
         {

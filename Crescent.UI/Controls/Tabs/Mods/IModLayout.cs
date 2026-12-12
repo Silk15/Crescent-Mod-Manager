@@ -13,8 +13,8 @@ namespace Crescent.UI.Controls.Tabs
 
         bool CanShowThumbnail(bool hasImage);
 
-        Panel BuildMod(RenderedMod mod);
-        Panel CreateContainer();
+        Panel GetMod(RenderedMod mod);
+        Panel GetContainer();
 
         void ReplaceUpdateControl(RenderedMod mod, Control oldControl, Control newControl);
     }

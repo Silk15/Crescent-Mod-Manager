@@ -16,7 +16,7 @@ namespace Crescent.UI.Controls.Panels
         public WrapPanel activeGrid;
         public Separator separator;
         public WrapPanel totalGrid;
-        public Dictionary<string, PluginCard> activeCards = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, PluginCard> activeCards = new();
 
         public event Action<PluginData>? onPluginClicked;
 
@@ -54,7 +54,7 @@ namespace Crescent.UI.Controls.Panels
             activeGrid.Children.Clear();
             activeCards.Clear();
 
-            HashSet<string> processedNames = new(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> processedNames = new();
             for (int index = 0; index < PluginData.InstalledPlugins.Count; index++)
             {
                 PluginData? pluginData = PluginData.InstalledPlugins[index];

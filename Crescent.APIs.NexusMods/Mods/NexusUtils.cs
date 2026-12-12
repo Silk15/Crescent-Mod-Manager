@@ -18,12 +18,12 @@ namespace Crescent.APIs.NexusMods
             Timeout = TimeSpan.FromSeconds(30)
         };
 
-        private static readonly SemaphoreSlim ApiSemaphore = new(3, 3);
-        private static readonly SemaphoreSlim ImageSemaphore = new(4, 4);
-        private static readonly ConcurrentDictionary<string, JObject> ModDetailsCache = new(StringComparer.OrdinalIgnoreCase);
-        private static readonly ConcurrentDictionary<string, Task<JObject?>> InFlightDetailsRequests = new(StringComparer.OrdinalIgnoreCase);
-        private static readonly ConcurrentDictionary<string, Task<string?>> InFlightThumbnailRequests = new(StringComparer.OrdinalIgnoreCase);
-        public static readonly ConcurrentDictionary<string, string> GameStagingPaths = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly SemaphoreSlim Api = new(3, 3);
+        private static readonly SemaphoreSlim Image = new(4, 4);
+        private static readonly ConcurrentDictionary<string, JObject> ModDetailsCache = new();
+        private static readonly ConcurrentDictionary<string, Task<JObject?>> InFlightDetailsRequests = new();
+        private static readonly ConcurrentDictionary<string, Task<string?>> InFlightThumbnailRequests = new();
+        public static readonly ConcurrentDictionary<string, string> GameStagingPaths = new();
 
         public static readonly List<string> GenerativeAiTags = new()
         {
@@ -43,7 +43,7 @@ namespace Crescent.APIs.NexusMods
         {
             HttpRequestMessage requestMessage = new(method, requestUri);
             if (!string.IsNullOrEmpty(NexusAuthenticator.ApiKey?.key)) requestMessage.Headers.Add("apikey", NexusAuthenticator.ApiKey.key);
-            requestMessage.Headers.Add("User-Agent", "CrescentModManager/1.4.0");
+            requestMessage.Headers.Add("User-Agent", $"CrescentModManager/{Runtime.Current.Version}");
             requestMessage.Headers.Add("Accept", "application/json");
             return requestMessage;
         }
@@ -51,7 +51,7 @@ namespace Crescent.APIs.NexusMods
         private static async Task<HttpResponseMessage?> SendApiRequestAsync(HttpMethod method, string requestUri, HttpContent? content = null)
         {
             if (IsRateLimited) return null;
-            await ApiSemaphore.WaitAsync();
+            await Api.WaitAsync();
             try
             {
                 if (IsRateLimited) return null;
@@ -69,7 +69,7 @@ namespace Crescent.APIs.NexusMods
             }
             finally
             {
-                ApiSemaphore.Release();
+                Api.Release();
             }
         }
 
@@ -286,7 +286,7 @@ namespace Crescent.APIs.NexusMods
 
         private static async Task<string?> DownloadThumbnailInternalAsync(string pictureUrl, string cachePath)
         {
-            await ImageSemaphore.WaitAsync();
+            await Image.WaitAsync();
             try
             {
                 if (File.Exists(cachePath) && new FileInfo(cachePath).Length > 0)
@@ -310,7 +310,7 @@ namespace Crescent.APIs.NexusMods
             }
             finally
             {
-                ImageSemaphore.Release();
+                Image.Release();
             }
         }
 
@@ -364,7 +364,7 @@ namespace Crescent.APIs.NexusMods
         public static async Task<List<string>> GetRequirementIdsAsync(string gameDomain, string nexusId)
         {
             List<RequirementNode> nodes = await GetModRequirementsAsync(gameDomain, nexusId);
-            return nodes.Where(node => !node.IsOptional && !node.IsExternal && !string.IsNullOrEmpty(node.NexusId)).Select(node => node.NexusId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            return nodes.Where(node => !node.IsOptional && !node.IsExternal && !string.IsNullOrEmpty(node.NexusId)).Select(node => node.NexusId).Distinct().ToList();
         }
 
         public static async Task<List<RequirementNode>> GetModRequirementsAsync(string gameDomain, string nexusId)
@@ -410,7 +410,7 @@ namespace Crescent.APIs.NexusMods
             JArray? reqNodes = response?.SelectToken("data.legacyModsByDomain.nodes[0].modRequirements.nexusRequirements.nodes") as JArray;
             if (reqNodes == null) return requirements;
 
-            HashSet<string> seenIds = new(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> seenIds = new();
             for (int i = 0; i < reqNodes.Count; i++)
             {
                 if (reqNodes[i] is not JObject reqObj) continue;
@@ -544,7 +544,7 @@ namespace Crescent.APIs.NexusMods
             }
 
             List<object> tagFilters = new();
-            List<string>? includeList = includedTags?.Where(tag => !string.IsNullOrWhiteSpace(tag)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            List<string>? includeList = includedTags?.Where(tag => !string.IsNullOrWhiteSpace(tag)).Distinct().ToList();
             if (includeList != null)
             {
                 for (int i = 0; i < includeList.Count; i++)
@@ -555,7 +555,7 @@ namespace Crescent.APIs.NexusMods
                     });
             }
 
-            List<string>? excludeList = excludedTags?.Where(tag => !string.IsNullOrWhiteSpace(tag)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            List<string>? excludeList = excludedTags?.Where(tag => !string.IsNullOrWhiteSpace(tag)).Distinct().ToList();
             List<object> excludeTagFilters = new();
             if (excludeList != null)
             {

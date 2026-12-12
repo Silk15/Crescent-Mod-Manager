@@ -15,7 +15,7 @@ namespace Crescent.UI.Dialogs
     {
         public PluginData? pluginData;
         public Dictionary<string, List<ModData>> conflicts;
-        public Dictionary<string, ModData> selectedWinners = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, ModData> selectedWinners = new();
         public bool conflictsResolved;
 
         public ConflictReportDialog(Dictionary<string, List<ModData>> conflicts) : this(null, conflicts)
@@ -65,14 +65,14 @@ namespace Crescent.UI.Dialogs
             Content = mainPanel;
         }
 
-        public ScrollViewer GetConflictsScroll()
+        public MiddleClickScrollViewer GetConflictsScroll()
         {
             StackPanel conflictListStack = new()
             {
                 Spacing = 8
             };
 
-            ScrollViewer conflictScrollViewer = new()
+            MiddleClickScrollViewer conflictMiddleClickScrollViewer = new()
             {
                 Content = conflictListStack,
                 Height = 320,
@@ -151,7 +151,7 @@ namespace Crescent.UI.Dialogs
                 conflictListStack.Children.Add(conflictBorder);
             }
 
-            return conflictScrollViewer;
+            return conflictMiddleClickScrollViewer;
         }
 
         private void ApplySelectedPriorities()

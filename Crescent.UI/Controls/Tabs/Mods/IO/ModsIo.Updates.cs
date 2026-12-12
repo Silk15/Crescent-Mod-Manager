@@ -52,7 +52,7 @@ namespace Crescent.UI.Controls.Tabs
                 await modData.CheckForUpdateAsync(pluginData.API.Name);
                 onModUpdated?.Invoke(modData);
 
-                await Task.Delay(350);
+                await Task.Delay(50);
             }
 
             await pluginData.SaveAsync();
@@ -115,7 +115,6 @@ namespace Crescent.UI.Controls.Tabs
                 await plugin.SaveAsync();
 
                 ToastManager.CompleteProgress("Mod Updated", $"{modData.DisplayName.Cleaned()} updated to v{modData.version}!", ToastType.Success, 4000, plugin.Name);
-
                 if (wasDeployed) await plugin.Deploy();
             }
             catch (Exception exception)

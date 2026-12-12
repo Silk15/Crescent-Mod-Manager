@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -21,7 +20,7 @@ namespace Crescent.UI.Tabs.Elements
 {
     public class BrowseModCard : Card
     {
-        private static readonly ConcurrentDictionary<string, Bitmap> BrowseThumbnailCache = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<string, Bitmap> BrowseThumbnailCache = new();
 
         private static readonly LinearGradientBrush HeroOverlayGradient = new()
         {
@@ -130,9 +129,9 @@ namespace Crescent.UI.Tabs.Elements
                 controlsCreated = true;
                 cardPanel = cardStyle switch
                 {
-                    BrowseCardStyle.TrendingHero => BuildTrendingHeroLayout(),
-                    BrowseCardStyle.TrendingCompact => BuildTrendingCompactLayout(),
-                    _ => BuildStandardCardLayout()
+                    BrowseCardStyle.TrendingHero => GetTrendingHeroLayout(),
+                    BrowseCardStyle.TrendingCompact => GetTrendingCompactLayout(),
+                    _ => GetStandardCardLayout()
                 };
             }
 
@@ -146,10 +145,8 @@ namespace Crescent.UI.Tabs.Elements
             RefreshInstallState();
 
             string cacheKey = $"{gameDomain}:{nexusId}";
-            if (thumbnailImage.Source == null && BrowseThumbnailCache.TryGetValue(cacheKey, out Bitmap? cachedBitmap))
-                thumbnailImage.Source = cachedBitmap;
-            else if (thumbnailImage.Source == null && !isLoadingImage && !string.IsNullOrEmpty(pictureUrl))
-                LoadThumbnailAsync().FireAndForget();
+            if (thumbnailImage.Source == null && BrowseThumbnailCache.TryGetValue(cacheKey, out Bitmap? cachedBitmap)) thumbnailImage.Source = cachedBitmap;
+            else if (thumbnailImage.Source == null && !isLoadingImage && !string.IsNullOrEmpty(pictureUrl)) LoadThumbnailAsync().FireAndForget();
         }
 
         public void Virtualise()
@@ -182,13 +179,12 @@ namespace Crescent.UI.Tabs.Elements
             };
         }
 
-        private Panel BuildTrendingHeroLayout()
+        private Panel GetTrendingHeroLayout()
         {
             CreateThumbnailControls();
 
             Grid rootGrid = new();
             rootGrid.Children.Add(thumbnailBorder);
-
             Border gradientOverlay = new()
             {
                 Background = HeroOverlayGradient,
@@ -197,12 +193,11 @@ namespace Crescent.UI.Tabs.Elements
                 VerticalAlignment = VerticalAlignment.Bottom
             };
 
-            Grid bottomGrid = new() { ColumnSpacing = 10 };
+            Grid bottomGrid = new() {ColumnSpacing = 10};
             bottomGrid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
             bottomGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
 
-            StackPanel textStack = new() { Spacing = 3 };
-
+            StackPanel textStack = new() {Spacing = 3};
             TextBlock titleBlock = new()
             {
                 Text = modName,
@@ -245,8 +240,8 @@ namespace Crescent.UI.Tabs.Elements
                 VerticalAlignment = VerticalAlignment.Bottom
             };
 
-            actionsStack.Children.Add(BuildNexusLinkButton());
-            downloadButton = BuildDownloadButton(95);
+            actionsStack.Children.Add(GetNexusLinkButton());
+            downloadButton = GetDownloadButton(95);
             actionsStack.Children.Add(downloadButton);
             Grid.SetColumn(actionsStack, 1);
 
@@ -258,12 +253,12 @@ namespace Crescent.UI.Tabs.Elements
             return rootGrid;
         }
 
-        private Panel BuildTrendingCompactLayout()
+        private Panel GetTrendingCompactLayout()
         {
             CreateThumbnailControls();
             thumbnailBorder.Margin = new Thickness(0, 0, 0, 6);
 
-            StackPanel stack = new() { Spacing = 2 };
+            StackPanel stack = new() {Spacing = 2};
             stack.Children.Add(thumbnailBorder);
 
             TextBlock titleBlock = new()
@@ -293,10 +288,10 @@ namespace Crescent.UI.Tabs.Elements
             };
             Grid.SetColumn(authorBlock, 0);
 
-            CrescentButton linkButton = BuildNexusLinkButton();
+            CrescentButton linkButton = GetNexusLinkButton();
             Grid.SetColumn(linkButton, 1);
 
-            downloadButton = BuildDownloadButton(80);
+            downloadButton = GetDownloadButton(80);
             downloadButton.Height = 26;
             downloadButton.FontSize = 12;
             Grid.SetColumn(downloadButton, 2);
@@ -309,12 +304,12 @@ namespace Crescent.UI.Tabs.Elements
             return stack;
         }
 
-        private Panel BuildStandardCardLayout()
+        private Panel GetStandardCardLayout()
         {
             CreateThumbnailControls();
             thumbnailBorder.Margin = new Thickness(0, 0, 0, 8);
 
-            StackPanel cardStack = new() { Spacing = 0 };
+            StackPanel cardStack = new() {Spacing = 0};
             cardStack.Children.Add(thumbnailBorder);
 
             TextBlock nameBlock = new()
@@ -335,7 +330,7 @@ namespace Crescent.UI.Tabs.Elements
             {
                 Margin = new Thickness(0, 2, 0, 0)
             };
-            
+
             datesGrid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
             datesGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
             StackPanel updatedPanel = new()
@@ -344,7 +339,7 @@ namespace Crescent.UI.Tabs.Elements
                 Spacing = 4
             };
 
-            Uri updatedUri = new("avares://Crescent.UI/Assets/update.png", UriKind.Absolute);
+            Uri updatedUri = new("avares://Crescent.UI/Assets/Icons/update.png", UriKind.Absolute);
             Image updatedImage = new()
             {
                 Source = new Bitmap(AssetLoader.Open(updatedUri)),
@@ -360,18 +355,18 @@ namespace Crescent.UI.Tabs.Elements
                 FontSize = 12,
                 HorizontalAlignment = HorizontalAlignment.Left
             };
-            
+
             updatedPanel.Children.Add(updatedImage);
             updatedPanel.Children.Add(updatedBlock);
             Grid.SetColumn(updatedPanel, 0);
-            
+
             StackPanel releasedPanel = new()
             {
                 Orientation = Orientation.Horizontal,
                 Spacing = 4
             };
-            
-            Uri releasedUri = new("avares://Crescent.UI/Assets/publish.png", UriKind.Absolute);
+
+            Uri releasedUri = new("avares://Crescent.UI/Assets/Icons/publish.png", UriKind.Absolute);
             Image releasedImage = new()
             {
                 Source = new Bitmap(AssetLoader.Open(releasedUri)),
@@ -387,7 +382,7 @@ namespace Crescent.UI.Tabs.Elements
                 FontSize = 12,
                 HorizontalAlignment = HorizontalAlignment.Right
             };
-            
+
             releasedPanel.Children.Add(releasedImage);
             releasedPanel.Children.Add(releasedBlock);
             Grid.SetColumn(releasedPanel, 1);
@@ -398,7 +393,7 @@ namespace Crescent.UI.Tabs.Elements
 
             cardStack.Children.Add(ModLayouts.CreateLine(new Thickness(0, 6, 0, 4)));
 
-            Grid metaRow = new() { Margin = new Thickness(0, 0, 0, 6) };
+            Grid metaRow = new() {Margin = new Thickness(0, 0, 0, 6)};
             metaRow.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
             metaRow.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
             metaRow.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
@@ -414,11 +409,11 @@ namespace Crescent.UI.Tabs.Elements
             };
             Grid.SetColumn(subMetaBlock, 0);
 
-            CrescentButton foldoutButton = BuildFoldoutButton();
+            CrescentButton foldoutButton = GetFoldoutButton();
             foldoutButton.Margin = new Thickness(0, 0, 2, 0);
             Grid.SetColumn(foldoutButton, 1);
 
-            CrescentButton nexusButton = BuildNexusLinkButton();
+            CrescentButton nexusButton = GetNexusLinkButton();
             Grid.SetColumn(nexusButton, 2);
 
             metaRow.Children.Add(subMetaBlock);
@@ -449,7 +444,7 @@ namespace Crescent.UI.Tabs.Elements
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 TextAlignment = TextAlignment.Center
             };
-            
+
             detailsStack.Children.Add(statsBlock);
             detailsStack.Children.Add(ModLayouts.CreateLine(new Thickness(0, 2, 0, 0)));
 
@@ -459,7 +454,7 @@ namespace Crescent.UI.Tabs.Elements
             Grid actionGrid = new();
             actionGrid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
 
-            downloadButton = BuildDownloadButton(double.NaN);
+            downloadButton = GetDownloadButton(double.NaN);
             downloadButton.HorizontalAlignment = HorizontalAlignment.Stretch;
             Grid.SetColumn(downloadButton, 0);
 
@@ -468,7 +463,7 @@ namespace Crescent.UI.Tabs.Elements
             return cardStack;
         }
 
-        private CrescentButton BuildDownloadButton(double width)
+        private CrescentButton GetDownloadButton(double width)
         {
             CrescentButton button = new(ButtonStyle.Translucent)
             {
@@ -481,7 +476,7 @@ namespace Crescent.UI.Tabs.Elements
             button.onClick += async () =>
             {
                 Window? window = TopLevel.GetTopLevel(browseTab) as Window;
-                if (window == null || string.IsNullOrEmpty(nexusId)) return;
+                if (window == null || string.IsNullOrEmpty(nexusId) || !NexusUtils.IsPremiumUser) return;
 
                 string modUrl = $"https://www.nexusmods.com/{gameDomain}/mods/{nexusId}";
                 ModDownloadDialog dialog = new(pluginData, modUrl, modName);
@@ -492,7 +487,7 @@ namespace Crescent.UI.Tabs.Elements
             return button;
         }
 
-        private CrescentButton BuildFoldoutButton()
+        private CrescentButton GetFoldoutButton()
         {
             CrescentButton expandButton = new(ButtonStyle.Transparent)
             {
@@ -516,7 +511,7 @@ namespace Crescent.UI.Tabs.Elements
             return expandButton;
         }
 
-        private CrescentButton BuildNexusLinkButton()
+        private CrescentButton GetNexusLinkButton()
         {
             CrescentButton linkButton = new(ButtonStyle.Transparent)
             {
@@ -527,7 +522,7 @@ namespace Crescent.UI.Tabs.Elements
                 HorizontalAlignment = HorizontalAlignment.Center
             };
 
-            Uri iconUri = new("avares://Crescent.UI/Assets/link.png", UriKind.Absolute);
+            Uri iconUri = new("avares://Crescent.UI/Assets/Icons/link.png", UriKind.Absolute);
             Image iconImage = new()
             {
                 Source = new Bitmap(AssetLoader.Open(iconUri))
@@ -549,30 +544,42 @@ namespace Crescent.UI.Tabs.Elements
         public void RefreshInstallState()
         {
             if (!controlsCreated) return;
-
             bool installed = IsInstalled();
             bool queued = ModDownloadQueue.IsModQueued(nexusId);
-
             if (queued)
             {
                 downloadButton.Content = "Queued";
                 downloadButton.IsEnabled = false;
                 downloadButton.Foreground = Brushes.Gray;
                 downloadButton.BorderBrush = Colors.Separator;
+                ToolTip.SetTip(downloadButton, "This mod is queued for download!");
             }
             else if (installed)
             {
                 downloadButton.Content = "Installed";
-                downloadButton.IsEnabled = true;
+                downloadButton.IsEnabled = false;
                 downloadButton.Foreground = Brushes.LightGray;
                 downloadButton.BorderBrush = Colors.Separator;
+                ToolTip.SetTip(downloadButton, "This mod is installed!");
             }
             else
             {
-                downloadButton.Content = "Download";
-                downloadButton.IsEnabled = true;
-                downloadButton.Foreground = Colors.Accent;
-                downloadButton.BorderBrush = Colors.Accent;
+                if (NexusUtils.IsPremiumUser)
+                {
+                    downloadButton.Content = "Download";
+                    downloadButton.IsEnabled = true;
+                    downloadButton.Foreground = Colors.Accent;
+                    downloadButton.BorderBrush = Colors.Accent;
+                    ToolTip.SetTip(downloadButton, "Download this mod");
+                }
+                else
+                {
+                    downloadButton.ButtonStyle = ButtonStyle.Custom;
+                    downloadButton.CustomColor = Colors.ButtonDisabled;
+                    downloadButton.IsEnabled = false;
+                    downloadButton.Foreground = Brushes.DimGray;
+                    ToolTip.SetTip(downloadButton, "This feature requires Nexus Premium!");
+                }
             }
         }
 
@@ -580,7 +587,6 @@ namespace Crescent.UI.Tabs.Elements
         {
             if (isLoadingImage || string.IsNullOrEmpty(pictureUrl) || string.IsNullOrEmpty(nexusId)) return;
             isLoadingImage = true;
-
             try
             {
                 string cacheKey = $"{gameDomain}:{nexusId}";
@@ -592,7 +598,6 @@ namespace Crescent.UI.Tabs.Elements
 
                 string? path = await NexusUtils.GetCachedThumbnailPathAsync(gameDomain, nexusId, pictureUrl);
                 if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
-
                 Bitmap bitmap = await Task.Run(() =>
                 {
                     using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.Read);

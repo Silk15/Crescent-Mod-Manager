@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Crescent.Plugins;
 using Crescent.UI.ContextMenus;
 using Crescent.Utilities;
@@ -161,7 +162,7 @@ namespace Crescent.UI.Controls.Tabs.Elements
             {
                 appliedGridType = gridType;
                 Margin = layout.Margin;
-                cachedLayoutPanel = layout.BuildMod(this);
+                cachedLayoutPanel = layout.GetMod(this);
             }
 
             thumbnailBorder.IsVisible = layout.CanShowThumbnail(thumbnailImage.Source != null);
@@ -216,7 +217,7 @@ namespace Crescent.UI.Controls.Tabs.Elements
             Version = modData.version;
             nameBlock.Text = cleanName;
             ToolTip.SetTip(nameBlock, cleanName);
-            nexusButton.IsVisible = !string.IsNullOrEmpty(modData.url.nexusId);
+            UpdateNexusButtonState();
             thumbnailBorder.IsVisible = CurrentLayout.CanShowThumbnail(thumbnailImage.Source != null);
             RefreshDeployedState();
             UpdateControl();
