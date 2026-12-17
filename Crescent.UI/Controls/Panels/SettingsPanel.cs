@@ -55,7 +55,7 @@ namespace Crescent.UI.Controls.Panels
             versionRow.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
             versionRow.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
 
-            Version? pendingUpdate = GithubUpdater.availableManagerUpdate;
+            Version? pendingUpdate = GithubUpdater.AvailableManagerUpdate;
             bool hasUpdate = pendingUpdate != null && Version.IsNewerVersion(pendingUpdate.version, Runtime.Current.Version);
 
             StackPanel versionInfoStack = new()
@@ -196,7 +196,7 @@ namespace Crescent.UI.Controls.Panels
                 try
                 {
                     if (NexusAuthenticator.ApiKey != null) NexusAuthenticator.ApiKey.key = apiKeyBox.Text?.Trim() ?? string.Empty;
-                    await FileManager.WriteJsonAsync(NexusAuthenticator.ApiPath, NexusAuthenticator.ApiKey);
+                    await FileManager.WriteJsonAsync(NexusAuthenticator.ApiFilePath, NexusAuthenticator.ApiKey);
                     NexusAuthenticator.SignInTask signInTask = new();
                     await signInTask.ExecuteAsync(null);
 

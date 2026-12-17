@@ -6,57 +6,30 @@ namespace Crescent.Versioning
 {
     public class GithubUpdater
     {
-        public static Version? availableManagerUpdate;
-        
-        public static string StagingRoot => Path.Combine(Runtime.DataPath, "Updates");
-        public static string InstallRoot => Path.GetFullPath(Path.Combine(Runtime.ManagedPath, ".."));
+        public const string UpdatesFolderName = "Updates";
+        public const string ExtractedFolderName = "extracted";
+        public const string ParentDirectoryRelative = "..";
+        public const string AllFilesSearchPattern = "*.*";
+        public const string ArchiveExtension = ".zip";
+
+        public static Version? AvailableManagerUpdate { get; set; }
+
+        public static string StagingRootPath => Path.Combine(Runtime.DataPath, UpdatesFolderName);
+        public static string InstallRootPath => Path.GetFullPath(Path.Combine(Runtime.ManagedPath, ParentDirectoryRelative));
+
+        #region Update Checking & Installation
 
         public static async Task<Version?> CheckManagerUpdateAsync()
         {
             Version? latestRelease = await GithubClient.GetLatestReleaseAsync();
             if (latestRelease != null && Version.IsNewerVersion(latestRelease.version, Runtime.Current.Version))
             {
-                availableManagerUpdate = latestRelease;
+                AvailableManagerUpdate = latestRelease;
                 return latestRelease;
             }
 
-            availableManagerUpdate = null;
+            AvailableManagerUpdate = null;
             return null;
-        }
-
-        public static string ExtractToTemp(string archiveFilePath, out string tempRootDirectory)
-        {
-            tempRootDirectory = Path.Combine(StagingRoot, Guid.NewGuid().ToString("N"));
-            string extractDirectory = Path.Combine(tempRootDirectory, "extracted");
-            Directory.CreateDirectory(extractDirectory);
-
-            ZipFile.ExtractToDirectory(archiveFilePath, extractDirectory, true);
-
-            string[] subDirectories = Directory.GetDirectories(extractDirectory);
-            string[] subFiles = Directory.GetFiles(extractDirectory);
-
-            if (subDirectories.Length == 1 && subFiles.Length == 0) return subDirectories[0];
-            return extractDirectory;
-        }
-
-        public static void CopyContents(string sourceDirectory, string targetDirectory)
-        {
-            if (!Directory.Exists(targetDirectory))
-                Directory.CreateDirectory(targetDirectory);
-
-            string[] allFiles = Directory.GetFiles(sourceDirectory, "*.*", SearchOption.AllDirectories);
-            for (int index = 0; index < allFiles.Length; index++)
-            {
-                string sourceFile = allFiles[index];
-                string relativePath = Path.GetRelativePath(sourceDirectory, sourceFile);
-                string destinationFile = Path.Combine(targetDirectory, relativePath);
-                string? destinationFolder = Path.GetDirectoryName(destinationFile);
-
-                if (!string.IsNullOrEmpty(destinationFolder) && !Directory.Exists(destinationFolder))
-                    Directory.CreateDirectory(destinationFolder);
-
-                File.Copy(sourceFile, destinationFile, true);
-            }
         }
 
         public static async Task<bool> InstallBufferAsync(byte[] archiveBytes, string packageName, string targetDirectory)
@@ -64,16 +37,16 @@ namespace Crescent.Versioning
             string tempRootDirectory = string.Empty;
             try
             {
-                if (!Directory.Exists(StagingRoot))
-                    Directory.CreateDirectory(StagingRoot);
+                if (!Directory.Exists(StagingRootPath))
+                    Directory.CreateDirectory(StagingRootPath);
 
-                string tempArchivePath = Path.Combine(StagingRoot, $"{packageName}_{Guid.NewGuid():N}.zip");
+                string tempArchivePath = Path.Combine(StagingRootPath, $"{packageName}_{Guid.NewGuid():N}{ArchiveExtension}");
                 await File.WriteAllBytesAsync(tempArchivePath, archiveBytes);
 
-                string unwrappedSource = ExtractToTemp(tempArchivePath, out tempRootDirectory);
+                string unwrappedSourceDirectory = ExtractToTemp(tempArchivePath, out tempRootDirectory);
                 File.Delete(tempArchivePath);
 
-                CopyContents(unwrappedSource, targetDirectory);
+                CopyContents(unwrappedSourceDirectory, targetDirectory);
                 return true;
             }
             catch (Exception exception)
@@ -84,7 +57,7 @@ namespace Crescent.Versioning
             finally
             {
                 if (!string.IsNullOrEmpty(tempRootDirectory) && Directory.Exists(tempRootDirectory))
-                    Directory.Delete(tempRootDirectory, true);
+                    Directory.Delete(tempRootDirectory, recursive: true);
             }
         }
 
@@ -92,25 +65,26 @@ namespace Crescent.Versioning
         {
             try
             {
-                if (Directory.Exists(StagingRoot))
-                    Directory.Delete(StagingRoot, true);
+                if (Directory.Exists(StagingRootPath))
+                    Directory.Delete(StagingRootPath, recursive: true);
 
-                Directory.CreateDirectory(StagingRoot);
-                string archivePath = Path.Combine(StagingRoot, release.assetName);
+                Directory.CreateDirectory(StagingRootPath);
+                string archivePath = Path.Combine(StagingRootPath, release.assetName);
 
-                bool downloaded = await GithubClient.DownloadFileAsync(release.downloadUrl, archivePath, onDownloadProgress);
-                if (!downloaded || !File.Exists(archivePath))
+                bool isDownloaded = await GithubClient.DownloadFileAsync(release.downloadUrl, archivePath, onDownloadProgress);
+
+                if (!isDownloaded || !File.Exists(archivePath))
                     return false;
 
                 onStageStatus?.Invoke("Extracting update package...");
-                string unwrappedSource = ExtractToTemp(archivePath, out _);
+                string unwrappedSourceDirectory = ExtractToTemp(archivePath, out _);
                 File.Delete(archivePath);
 
                 await VersionTracker.Instance.StagePendingUpdateAsync(release);
                 onStageStatus?.Invoke($"Restarting into Crescent {release.version}");
                 await Task.Delay(600);
 
-                Restart(unwrappedSource, InstallRoot);
+                RestartApplication(unwrappedSourceDirectory, InstallRootPath);
                 return true;
             }
             catch (Exception exception)
@@ -120,21 +94,54 @@ namespace Crescent.Versioning
             }
         }
 
-        public static void Restart(string sourceDirectory, string destinationDirectory)
+        #endregion
+
+        #region File Operations & Restart
+
+        public static string ExtractToTemp(string archiveFilePath, out string tempRootDirectory)
+        {
+            tempRootDirectory = Path.Combine(StagingRootPath, Guid.NewGuid().ToString("N"));
+            string extractDirectory = Path.Combine(tempRootDirectory, ExtractedFolderName);
+            Directory.CreateDirectory(extractDirectory);
+
+            ZipFile.ExtractToDirectory(archiveFilePath, extractDirectory, overwriteFiles: true);
+
+            string[] subDirectories = Directory.GetDirectories(extractDirectory);
+            string[] subFiles = Directory.GetFiles(extractDirectory);
+
+            if (subDirectories.Length == 1 && subFiles.Length == 0)
+                return subDirectories[0];
+
+            return extractDirectory;
+        }
+
+        public static void CopyContents(string sourceDirectory, string targetDirectory)
+        {
+            if (!Directory.Exists(targetDirectory))
+                Directory.CreateDirectory(targetDirectory);
+
+            string[] allFiles = Directory.GetFiles(sourceDirectory, AllFilesSearchPattern, SearchOption.AllDirectories);
+            for (int fileIndex = 0; fileIndex < allFiles.Length; fileIndex++)
+            {
+                string sourceFilePath = allFiles[fileIndex];
+                string relativePath = Path.GetRelativePath(sourceDirectory, sourceFilePath);
+                string destinationFilePath = Path.Combine(targetDirectory, relativePath);
+                string? destinationFolder = Path.GetDirectoryName(destinationFilePath);
+
+                if (!string.IsNullOrEmpty(destinationFolder) && !Directory.Exists(destinationFolder)) Directory.CreateDirectory(destinationFolder);
+                File.Copy(sourceFilePath, destinationFilePath, overwrite: true);
+            }
+        }
+
+        public static void RestartApplication(string sourceDirectory, string destinationDirectory)
         {
             string executablePath = Environment.ProcessPath!;
-            int processId = Environment.ProcessId;
+            int currentProcessId = Environment.ProcessId;
 
-            string script =
-                $"Wait-Process -Id {processId} -ErrorAction SilentlyContinue; " +
-                $"Start-Sleep -Milliseconds 400; " +
-                $"Copy-Item -Path '{sourceDirectory}\\*' -Destination '{destinationDirectory}' -Recurse -Force; " +
-                $"Remove-Item -Path '{StagingRoot}' -Recurse -Force -ErrorAction SilentlyContinue; " +
-                $"Start-Process -FilePath '{executablePath}'";
-            
+            string powerShellScript = $"Wait-Process -Id {currentProcessId} -ErrorAction SilentlyContinue; " + $"Start-Sleep -Milliseconds 400; " + $"Copy-Item -Path '{sourceDirectory}\\*' -Destination '{destinationDirectory}' -Recurse -Force; " + $"Remove-Item -Path '{StagingRootPath}' -Recurse -Force -ErrorAction SilentlyContinue; " + $"Start-Process -FilePath '{executablePath}'";
             ProcessStartInfo startInfo = new("powershell.exe")
             {
-                Arguments = $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"{script}\"",
+                Arguments = $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"{powerShellScript}\"",
                 UseShellExecute = false,
                 CreateNoWindow = true
             };
@@ -142,5 +149,7 @@ namespace Crescent.Versioning
             Process.Start(startInfo);
             Runtime.Exit(0);
         }
+
+        #endregion
     }
 }

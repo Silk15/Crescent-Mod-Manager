@@ -21,7 +21,7 @@ namespace Crescent
 
         public static event Action<string[]>? onCrescentLoaded;
         
-        public override string Version => "v1.4.5";
+        public override string Version => "v1.4.6";
         
         public static Task Main(string[] args) => new Runtime().LoadAsync(args);
 

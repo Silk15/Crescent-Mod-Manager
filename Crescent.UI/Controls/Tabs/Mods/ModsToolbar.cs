@@ -1,7 +1,8 @@
-using System.Diagnostics;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Crescent.Plugins;
@@ -27,13 +28,7 @@ namespace Crescent.UI.Controls.Tabs
 
         public ModsTab modsTab;
 
-        public CrescentTextBox SearchBox { get; private set; } = null!;
-        public CrescentComboBox FilterComboBox { get; private set; } = null!;
-        public CrescentComboBox SortComboBox { get; private set; } = null!;
-
         private CancellationTokenSource? searchCancellationToken;
-
-        public string SearchText => SearchBox.Text != null ? SearchBox.Text.ToLower() : string.Empty;
 
         public ModsToolbar(ModsTab modsTab)
         {
@@ -58,6 +53,12 @@ namespace Crescent.UI.Controls.Tabs
             BindEvents();
         }
 
+        public CrescentTextBox SearchBox { get; private set; } = null!;
+        public CrescentComboBox FilterComboBox { get; private set; } = null!;
+        public CrescentComboBox SortComboBox { get; private set; } = null!;
+
+        public string SearchText => SearchBox.Text != null ? SearchBox.Text.ToLower() : string.Empty;
+
         private void BindEvents()
         {
             FilterComboBox.SelectionChanged += (_, _) =>
@@ -75,7 +76,7 @@ namespace Crescent.UI.Controls.Tabs
             SearchBox.TextChanged += async (_, _) =>
             {
                 searchCancellationToken?.Cancel();
-                searchCancellationToken = new();
+                searchCancellationToken = new CancellationTokenSource();
                 CancellationToken token = searchCancellationToken.Token;
                 try
                 {
@@ -83,9 +84,7 @@ namespace Crescent.UI.Controls.Tabs
                     if (!token.IsCancellationRequested)
                         modsTab.OnCriteriaChanged();
                 }
-                catch (OperationCanceledException)
-                {
-                }
+                catch (OperationCanceledException) { }
             };
         }
 
@@ -97,21 +96,21 @@ namespace Crescent.UI.Controls.Tabs
                 HorizontalAlignment = HorizontalAlignment.Stretch
             };
 
-            searchGrid.ColumnDefinitions.Add(new ColumnDefinition(2.2, GridUnitType.Star) { MinWidth = 110, MaxWidth = 260 });
-            searchGrid.ColumnDefinitions.Add(new ColumnDefinition(1.1, GridUnitType.Star) { MinWidth = 80, MaxWidth = 140 });
-            searchGrid.ColumnDefinitions.Add(new ColumnDefinition(1.3, GridUnitType.Star) { MinWidth = 95, MaxWidth = 160 });
+            searchGrid.ColumnDefinitions.Add(new ColumnDefinition(2.2, GridUnitType.Star) {MinWidth = 110, MaxWidth = 260});
+            searchGrid.ColumnDefinitions.Add(new ColumnDefinition(1.1, GridUnitType.Star) {MinWidth = 80, MaxWidth = 140});
+            searchGrid.ColumnDefinitions.Add(new ColumnDefinition(1.3, GridUnitType.Star) {MinWidth = 95, MaxWidth = 160});
 
-            SearchBox = new()
+            SearchBox = new CrescentTextBox
             {
                 PlaceholderText = "Search installed mods...",
                 Height = 35,
                 VerticalAlignment = VerticalAlignment.Center,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalAlignment = HorizontalAlignment.Stretch
             };
             SetColumn(SearchBox, 0);
             searchGrid.Children.Add(SearchBox);
 
-            FilterComboBox = new()
+            FilterComboBox = new CrescentComboBox
             {
                 Height = 35,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -125,7 +124,7 @@ namespace Crescent.UI.Controls.Tabs
             SetColumn(FilterComboBox, 1);
             searchGrid.Children.Add(FilterComboBox);
 
-            SortComboBox = new()
+            SortComboBox = new CrescentComboBox
             {
                 Height = 35,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -158,7 +157,7 @@ namespace Crescent.UI.Controls.Tabs
                 Width = 1,
                 Height = 35,
                 Background = Colors.Separator,
-                Padding = new(3, 0, 3, 0)
+                Padding = new Thickness(3, 0, 3, 0)
             });
 
             actionButtonPanel.Children.Add(GetCheckButton());
@@ -181,7 +180,7 @@ namespace Crescent.UI.Controls.Tabs
                 Width = 1,
                 Height = 35,
                 Background = Colors.Separator,
-                Padding = new(3, 0, 3, 0)
+                Padding = new Thickness(3, 0, 3, 0)
             });
 
             actionButtonPanel.Children.Add(GetDisplayButton());
@@ -193,7 +192,7 @@ namespace Crescent.UI.Controls.Tabs
             CrescentButton openStagingButton = new(ButtonStyle.Translucent)
             {
                 Content = "Staging Folder",
-                Padding = new(12, 0),
+                Padding = new Thickness(12, 0),
                 Height = 35
             };
 
@@ -206,7 +205,7 @@ namespace Crescent.UI.Controls.Tabs
             CrescentButton openDeploymentButton = new(ButtonStyle.Translucent)
             {
                 Content = "Target Folder",
-                Padding = new(12, 0),
+                Padding = new Thickness(12, 0),
                 Height = 35
             };
 
@@ -219,7 +218,7 @@ namespace Crescent.UI.Controls.Tabs
             CrescentButton checkUpdatesButton = new(ButtonStyle.Translucent)
             {
                 Content = "Check Updates",
-                Padding = new(12, 0),
+                Padding = new Thickness(12, 0),
                 Height = 35
             };
 
@@ -250,7 +249,7 @@ namespace Crescent.UI.Controls.Tabs
             CrescentButton downloadLinkButton = new(ButtonStyle.Translucent)
             {
                 Content = "Download Mod",
-                Padding = new(12, 0),
+                Padding = new Thickness(12, 0),
                 Height = 35
             };
 
@@ -281,7 +280,7 @@ namespace Crescent.UI.Controls.Tabs
             {
                 Width = 35,
                 Height = 35,
-                Padding = new(7)
+                Padding = new Thickness(7)
             };
 
             SetButtonContent(displayButton, modsTab.pluginData!.modGridType);
@@ -305,8 +304,8 @@ namespace Crescent.UI.Controls.Tabs
                 {
                     Width = 35,
                     Height = 35,
-                    Padding = new(7),
-                    Margin = new(3)
+                    Padding = new Thickness(7),
+                    Margin = new Thickness(3)
                 };
 
                 SetButtonContent(optionButton, gridType);
@@ -334,7 +333,7 @@ namespace Crescent.UI.Controls.Tabs
                     Source = new Bitmap(AssetLoader.Open(new Uri($"avares://Crescent.UI/Assets/GridTypes/{type}.png", UriKind.Absolute)))
                 };
 
-                Avalonia.Media.RenderOptions.SetBitmapInterpolationMode(image, BitmapInterpolationMode.HighQuality);
+                RenderOptions.SetBitmapInterpolationMode(image, BitmapInterpolationMode.HighQuality);
                 targetButton.Content = image;
             }
         }

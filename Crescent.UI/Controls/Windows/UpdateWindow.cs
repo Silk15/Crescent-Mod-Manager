@@ -23,7 +23,7 @@ namespace Crescent.UI.Windows
             this.version = version;
             this.isPostUpdate = isPostUpdate;
             Background = Brushes.Transparent;
-            TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent };
+            TransparencyLevelHint = new[] {WindowTransparencyLevel.Transparent};
 
             Title = isPostUpdate ? $"Updated to Crescent {version.version}" : $"Update Available ({version.version})";
             Width = 500;
@@ -32,10 +32,10 @@ namespace Crescent.UI.Windows
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             WindowDecorations = WindowDecorations.None;
 
-            Content = BuildLayout();
+            Content = GetLayout();
         }
 
-        public Control BuildLayout()
+        public Control GetLayout()
         {
             Grid rootGrid = new()
             {
@@ -75,7 +75,7 @@ namespace Crescent.UI.Windows
                 Child = new MiddleClickScrollViewer
                 {
                     VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                    Content = BuildMarkdownContent(version.releaseNotes)
+                    Content = ApplyMarkdown(version.releaseNotes)
                 }
             };
             Grid.SetRow(notesBorder, 2);
@@ -152,9 +152,9 @@ namespace Crescent.UI.Windows
             return windowFrame;
         }
 
-        private static Control BuildMarkdownContent(string markdown)
+        private static Control ApplyMarkdown(string markdown)
         {
-            StackPanel root = new() { Spacing = 6 };
+            StackPanel root = new() {Spacing = 6};
             if (string.IsNullOrWhiteSpace(markdown))
             {
                 root.Children.Add(new TextBlock
@@ -176,7 +176,7 @@ namespace Crescent.UI.Windows
                 {
                     if (!lastWasSpacer)
                     {
-                        root.Children.Add(new Border { Height = 4 });
+                        root.Children.Add(new Border {Height = 4});
                         lastWasSpacer = true;
                     }
                     continue;
@@ -223,27 +223,27 @@ namespace Crescent.UI.Windows
                 else if (line.TrimStart().StartsWith("- ") || line.TrimStart().StartsWith("* "))
                 {
                     string bulletText = line.TrimStart()[2..];
-                    TextBlock tb = new()
+                    TextBlock textBlock = new()
                     {
                         FontSize = 13,
                         Foreground = Brushes.LightGray,
                         TextWrapping = TextWrapping.Wrap,
                         Margin = new Thickness(8, 0, 0, 0)
                     };
-                    tb.Inlines!.Add(new Run("• "));
-                    AppendFormattedInlines(tb.Inlines, bulletText);
-                    root.Children.Add(tb);
+                    textBlock.Inlines!.Add(new Run("• "));
+                    AppendFormattedInlines(textBlock.Inlines, bulletText);
+                    root.Children.Add(textBlock);
                 }
                 else
                 {
-                    TextBlock tb = new()
+                    TextBlock textBlock = new()
                     {
                         FontSize = 13,
                         Foreground = Brushes.LightGray,
                         TextWrapping = TextWrapping.Wrap
                     };
-                    AppendFormattedInlines(tb.Inlines!, line);
-                    root.Children.Add(tb);
+                    AppendFormattedInlines(textBlock.Inlines!, line);
+                    root.Children.Add(textBlock);
                 }
             }
 
@@ -257,16 +257,24 @@ namespace Crescent.UI.Windows
 
             foreach (Match match in matches)
             {
-                if (match.Index > lastIndex)
-                    inlines.Add(new Run(text[lastIndex..match.Index]));
-
+                if (match.Index > lastIndex) inlines.Add(new Run(text[lastIndex..match.Index]));
                 string token = match.Value;
-                if (token.StartsWith("**"))
-                    inlines.Add(new Run(token[2..^2]) { FontWeight = FontWeight.Bold, Foreground = Brushes.White });
+                
+                if (token.StartsWith("**")) inlines.Add(new Run(token[2..^2])
+                {
+                    FontWeight = FontWeight.Bold, 
+                    Foreground = Brushes.White
+                });
                 else if (token.StartsWith("`"))
-                    inlines.Add(new Run(token[1..^1]) { FontFamily = new FontFamily("Consolas") });
+                    inlines.Add(new Run(token[1..^1])
+                    {
+                        FontFamily = new FontFamily("Consolas")
+                    });
                 else if (token.StartsWith("*"))
-                    inlines.Add(new Run(token[1..^1]) { FontStyle = FontStyle.Italic });
+                    inlines.Add(new Run(token[1..^1])
+                    {
+                        FontStyle = FontStyle.Italic
+                    });
 
                 lastIndex = match.Index + match.Length;
             }

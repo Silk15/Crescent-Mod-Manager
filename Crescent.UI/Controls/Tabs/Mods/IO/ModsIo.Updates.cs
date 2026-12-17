@@ -52,7 +52,7 @@ namespace Crescent.UI.Controls.Tabs
                 await modData.CheckForUpdateAsync(pluginData.API.Name);
                 onModUpdated?.Invoke(modData);
 
-                await Task.Delay(50);
+                await Task.Delay(10);
             }
 
             await pluginData.SaveAsync();

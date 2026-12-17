@@ -52,6 +52,7 @@ namespace Crescent.UI.Dialogs
 
         public ModDownloadDialog(PluginData pluginData, string gameDomain, string nexusId, string targetModName, List<RequirementNode> requirements)
         {
+            WindowDecorations = WindowDecorations.None;
             this.pluginData = pluginData;
             this.gameDomain = gameDomain;
             this.nexusId = nexusId;
