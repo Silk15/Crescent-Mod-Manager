@@ -22,9 +22,9 @@ And that's it. When you start Crescent you'll be able to set staging and executa
 
 > ### AI Disclosure & Information!
 
-> Parts of Crescent Mod Manager were originally developed **with** AI tools and/or support:
+> Parts of Crescent Mod Manager are developed **with** AI tools and/or support:
 >  - *UI code, including the original base*
 >  - *File deployment logic*
 >  - *Nexus API requests*
 
-> However, AI will not be used going forward. AI companies continue to become more morally apprehensible and locally hosting an LLM isn't an option for me. 
+I strongly despise many of the companies behind it, but I can't deny how useful these tools can be when used correctly. I see AI as a tool, not a replacement for understanding the code I'm writing.
