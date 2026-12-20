@@ -27,4 +27,4 @@ And that's it. When you start Crescent you'll be able to set staging and executa
 >  - *File deployment logic*
 >  - *Nexus API requests*
 
-I strongly despise many of the companies behind it, but I can't deny how useful these tools can be when used correctly. I see AI as a tool, not a replacement for understanding the code I'm writing.
+> I strongly despise many of the companies behind it, but I can't deny how useful these tools can be when used correctly. I see AI as a tool, not a replacement for understanding the code I'm writing.
