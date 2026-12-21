@@ -71,7 +71,6 @@ namespace Crescent.UI
             desktop.MainWindow = MainWindow;
 
             DiscordManager.SetEnabled(Settings.Instance.enableDiscordPresence);
-
             PluginData.OnToastShow = (title, message, typeName, duration, detail) =>
             {
                 ToastType parsedType = Enum.TryParse(typeName, true, out ToastType result) ? result : ToastType.Info;

@@ -12,7 +12,6 @@ namespace Crescent.UI.Dialogs.Responses
         {
             StackPanel panel = GetBasePanel(promptText);
             StackPanel buttonPanel = GetButtonPanel();
-            
             if (showCrescentTextBox)
             {
                 CrescentTextBox = new CrescentTextBox

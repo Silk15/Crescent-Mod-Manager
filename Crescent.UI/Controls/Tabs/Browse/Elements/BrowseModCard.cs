@@ -22,18 +22,6 @@ namespace Crescent.UI.Tabs.Elements
     {
         private static readonly ConcurrentDictionary<string, Bitmap> BrowseThumbnailCache = new();
 
-        private static readonly LinearGradientBrush HeroOverlayGradient = new()
-        {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-            GradientStops = new GradientStops
-            {
-                new GradientStop(Color.FromArgb(0, 16, 16, 16), 0.0),
-                new GradientStop(Color.FromArgb(140, 16, 16, 16), 0.45),
-                new GradientStop(Color.FromArgb(235, 16, 16, 16), 1.0)
-            }
-        };
-
         public PluginData pluginData;
         public JObject modJson;
         public BrowseTab browseTab;
@@ -167,8 +155,8 @@ namespace Crescent.UI.Tabs.Elements
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 VerticalAlignment = VerticalAlignment.Stretch
             };
+            
             RenderOptions.SetBitmapInterpolationMode(thumbnailImage, BitmapInterpolationMode.MediumQuality);
-
             thumbnailBorder = new ThumbnailBorder
             {
                 UseAspectRatio = true,
@@ -182,22 +170,28 @@ namespace Crescent.UI.Tabs.Elements
         private Panel GetTrendingHeroLayout()
         {
             CreateThumbnailControls();
-
             Grid rootGrid = new();
             rootGrid.Children.Add(thumbnailBorder);
             Border gradientOverlay = new()
             {
-                Background = HeroOverlayGradient,
+                Background = Colors.HeroOverlayGradient,
                 CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(14, 28, 14, 12),
                 VerticalAlignment = VerticalAlignment.Bottom
             };
 
-            Grid bottomGrid = new() {ColumnSpacing = 10};
+            Grid bottomGrid = new()
+            {
+                ColumnSpacing = 10
+            };
+            
             bottomGrid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
             bottomGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
-
-            StackPanel textStack = new() {Spacing = 3};
+            StackPanel textStack = new()
+            {
+                Spacing = 3
+            };
+            
             TextBlock titleBlock = new()
             {
                 Text = modName,
@@ -207,9 +201,9 @@ namespace Crescent.UI.Tabs.Elements
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 MaxLines = 1
             };
+            
             ToolTip.SetTip(titleBlock, modName);
             textStack.Children.Add(titleBlock);
-
             TextBlock subBlock = new()
             {
                 Text = $"by {authorName}  •  {endorsementsText} Endorsements",
@@ -217,8 +211,8 @@ namespace Crescent.UI.Tabs.Elements
                 Foreground = Brushes.LightGray,
                 TextTrimming = TextTrimming.CharacterEllipsis
             };
+            
             textStack.Children.Add(subBlock);
-
             TextBlock summaryBlock = new()
             {
                 Text = summaryText,
@@ -230,9 +224,9 @@ namespace Crescent.UI.Tabs.Elements
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 Margin = new Thickness(0, 2, 0, 0)
             };
+            
             textStack.Children.Add(summaryBlock);
             Grid.SetColumn(textStack, 0);
-
             StackPanel actionsStack = new()
             {
                 Orientation = Orientation.Horizontal,
@@ -260,7 +254,6 @@ namespace Crescent.UI.Tabs.Elements
 
             StackPanel stack = new() {Spacing = 2};
             stack.Children.Add(thumbnailBorder);
-
             TextBlock titleBlock = new()
             {
                 Text = modName,
@@ -324,6 +317,7 @@ namespace Crescent.UI.Tabs.Elements
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 Margin = new Thickness(0)
             };
+            
             ToolTip.SetTip(nameBlock, modName);
             cardStack.Children.Add(nameBlock);
             Grid datesGrid = new()
@@ -391,13 +385,15 @@ namespace Crescent.UI.Tabs.Elements
             datesGrid.Children.Add(releasedPanel);
             cardStack.Children.Add(datesGrid);
 
-            cardStack.Children.Add(ModLayouts.CreateLine(new Thickness(0, 6, 0, 4)));
-
-            Grid metaRow = new() {Margin = new Thickness(0, 0, 0, 6)};
+            cardStack.Children.Add(ModLayouts.GetSeparator(new Thickness(0, 6, 0, 4)));
+            Grid metaRow = new()
+            {
+                Margin = new Thickness(0, 0, 0, 6)
+            };
+            
             metaRow.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
             metaRow.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
             metaRow.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
-
             TextBlock subMetaBlock = new()
             {
                 Text = $"{versionText}  •  {authorName}  •  {categoryName}",
@@ -407,8 +403,8 @@ namespace Crescent.UI.Tabs.Elements
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 Margin = new Thickness(0, 0, 6, 0)
             };
+            
             Grid.SetColumn(subMetaBlock, 0);
-
             CrescentButton foldoutButton = GetFoldoutButton();
             foldoutButton.Margin = new Thickness(0, 0, 2, 0);
             Grid.SetColumn(foldoutButton, 1);
@@ -446,7 +442,7 @@ namespace Crescent.UI.Tabs.Elements
             };
 
             detailsStack.Children.Add(statsBlock);
-            detailsStack.Children.Add(ModLayouts.CreateLine(new Thickness(0, 2, 0, 0)));
+            detailsStack.Children.Add(ModLayouts.GetSeparator(new Thickness(0, 2, 0, 0)));
 
             foldoutContainer = detailsStack;
             cardStack.Children.Add(detailsStack);

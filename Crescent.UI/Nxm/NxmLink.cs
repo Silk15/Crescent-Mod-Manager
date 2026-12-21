@@ -1,6 +1,6 @@
 namespace Crescent.UI.Nxm
 {
-    public class NxmLinkData
+    public class NxmLink
     {
         public string GameDomain { get; set; } = string.Empty;
         public string UserId { get; set; } = string.Empty;

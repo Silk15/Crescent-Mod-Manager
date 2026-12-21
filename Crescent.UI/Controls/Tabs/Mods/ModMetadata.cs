@@ -12,10 +12,7 @@ namespace Crescent.UI.Controls.Tabs
     {
         private static readonly ConcurrentDictionary<string, Bitmap> ThumbnailCache = new();
 
-        public static bool TryGetThumbnail(string apiName, string nexusId, out Bitmap? bitmap)
-        {
-            return ThumbnailCache.TryGetValue($"{apiName}:{nexusId}", out bitmap);
-        }
+        public static bool TryGetThumbnail(string apiName, string nexusId, out Bitmap? bitmap) => ThumbnailCache.TryGetValue($"{apiName}:{nexusId}", out bitmap);
 
         public static async Task LoadAsync(RenderedMod mod)
         {
@@ -66,8 +63,7 @@ namespace Crescent.UI.Controls.Tabs
             string cacheKey = $"{mod.pluginData.API.Name}:{mod.modData.url.nexusId}";
             if (ThumbnailCache.TryGetValue(cacheKey, out Bitmap? cachedBitmap))
             {
-                if (mod.controlsCreated)
-                    Dispatcher.UIThread.Post(() => mod.SetThumbnail(cachedBitmap));
+                if (mod.controlsCreated) Dispatcher.UIThread.Post(() => mod.SetThumbnail(cachedBitmap));
                 return;
             }
 
@@ -83,8 +79,7 @@ namespace Crescent.UI.Controls.Tabs
                 });
 
                 ThumbnailCache[cacheKey] = bitmap;
-                if (mod.controlsCreated)
-                    Dispatcher.UIThread.Post(() => mod.SetThumbnail(bitmap));
+                if (mod.controlsCreated) Dispatcher.UIThread.Post(() => mod.SetThumbnail(bitmap));
             }
             catch (Exception exception)
             {

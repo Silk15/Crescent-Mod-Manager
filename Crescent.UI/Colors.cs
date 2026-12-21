@@ -30,5 +30,17 @@ namespace Crescent.UI
                 new GradientStop(MainPanelEnd.Color, 1)
             }
         };
+        
+        public static readonly LinearGradientBrush HeroOverlayGradient = new()
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops = new GradientStops
+            {
+                new GradientStop(Color.FromArgb(0, 16, 16, 16), 0.0),
+                new GradientStop(Color.FromArgb(140, 16, 16, 16), 0.45),
+                new GradientStop(Color.FromArgb(235, 16, 16, 16), 1.0)
+            }
+        };
     }
 }

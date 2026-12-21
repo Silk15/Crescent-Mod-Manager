@@ -15,11 +15,9 @@ namespace Crescent.UI.Controls.Tabs
 {
     public class ModsTab : StackPanel, ISidebarTab
     {
-        const double RealiseTop = -450;
-        const double VirtualizeTop = -800;
+        public const double RealiseTop = -450;
+        public const double VirtualizeTop = -800;
         
-        public static List<string> SortOptions => ModsToolbar.SortOptions;
-
         public PluginData? pluginData;
         public SidebarOverlay? sidebarOverlay;
         public ModsToolbar? toolbar;
@@ -44,6 +42,20 @@ namespace Crescent.UI.Controls.Tabs
         public CancellationTokenSource? watcherDebounceToken;
 
         public int Order => 0;
+        
+        public bool AnyModsHaveUpdates
+        {
+            get
+            {
+                foreach (ModData modData in pluginData.installedMods)
+                {
+                    if (modData.UpdateAvailable)
+                        return true;
+                }
+                
+                return false;
+            }
+        }
 
         public ModsTab()
         {
@@ -54,7 +66,7 @@ namespace Crescent.UI.Controls.Tabs
 
         private void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
         {
-            AttachMiddleClickScrollViewer();
+            SetMiddleClickScrollViewer();
             QueueVirtualisation();
         }
 
@@ -68,7 +80,7 @@ namespace Crescent.UI.Controls.Tabs
             }
         }
 
-        private void AttachMiddleClickScrollViewer()
+        private void SetMiddleClickScrollViewer()
         {
             MiddleClickScrollViewer? found = this.FindAncestorOfType<MiddleClickScrollViewer>();
             if (ReferenceEquals(parentMiddleClickScrollViewer, found)) return;
@@ -105,7 +117,7 @@ namespace Crescent.UI.Controls.Tabs
         public void UpdateVirtualisation()
         {
             if (pluginData == null || listPanel == null || renderedMods.Count == 0) return;
-            AttachMiddleClickScrollViewer();
+            SetMiddleClickScrollViewer();
 
             if (parentMiddleClickScrollViewer == null)
             {
@@ -172,24 +184,14 @@ namespace Crescent.UI.Controls.Tabs
 
             this.pluginData = pluginData;
             this.sidebarOverlay = sidebarOverlay;
-            if (isMigrating) return;
-            isMigrating = true;
-            try
-            {
-                await ModsIO.MoveLegacyFoldersAsync(pluginData);
-            }
-            finally
-            {
-                isMigrating = false;
-            }
-
-            SetupStagingWatcher(pluginData.StagingPath);
+            
+            SetStagingWatcher(pluginData.StagingPath);
             isSetup = false;
             hasSyncedThisSession = false;
             Setup();
         }
         
-        private void SetupStagingWatcher(string? stagingPath)
+        private void SetStagingWatcher(string? stagingPath)
         {
             stagingWatcher?.Dispose();
             stagingWatcher = null;
@@ -392,8 +394,8 @@ namespace Crescent.UI.Controls.Tabs
                 for (int index = 0; index < profile.mods.Count; index++)
                 {
                     ProfileModData profileMod = profile.mods[index];
-                    string strippedProfileMod = ModsIO.StripArchiveExtension(profileMod.modName);
-                    ModData? modData = pluginData.installedMods.Find(mod => string.Equals(mod.modName, profileMod.modName, StringComparison.OrdinalIgnoreCase) || string.Equals(ModsIO.StripArchiveExtension(mod.modName), strippedProfileMod, StringComparison.OrdinalIgnoreCase));
+                    string strippedProfileMod = ModsIO.RemoveArchiveExtension(profileMod.modName);
+                    ModData? modData = pluginData.installedMods.Find(mod => string.Equals(mod.modName, profileMod.modName, StringComparison.OrdinalIgnoreCase) || string.Equals(ModsIO.RemoveArchiveExtension(mod.modName), strippedProfileMod, StringComparison.OrdinalIgnoreCase));
 
                     if (modData != null) TryAddMatchingMod(modData, filterText, seenControls, matchingMods);
                 }

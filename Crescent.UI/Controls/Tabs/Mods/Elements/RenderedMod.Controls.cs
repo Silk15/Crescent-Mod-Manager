@@ -68,13 +68,13 @@ namespace Crescent.UI.Controls.Tabs.Elements
                     {
                         ToastManager.ShowProgress("Deploying Mod", $"Deploying {cleanName}...", pluginData.Name, 0, true);
                         await pluginData.Deploy();
-                        await Task.Run(() => ModsIO.SyncModDeploymentState(pluginData, modData));
+                        await Task.Run(() => ModsIO.SyncDeployment(pluginData, modData));
                         modsTab.RefreshDeployedStates();
                         ToastManager.CompleteProgress("Mod Deployed", $"Deployed {cleanName}", ToastType.Success, 3000, $"{pluginData.Name} • ({pluginData.SelectedProfile.name})");
                     }
                     else
                     {
-                        await Task.Run(() => ModsIO.WithdrawModFiles(pluginData, modData));
+                        await Task.Run(() => ModsIO.Withdraw(pluginData, modData));
                         RefreshDeployedState();
                         ToastManager.Show("Mod Withdrawn", $"Withdrew {cleanName}", ToastType.Info, 3000, $"{pluginData.Name} • ({pluginData.SelectedProfile.name})");
                     }

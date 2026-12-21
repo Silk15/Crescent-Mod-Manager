@@ -215,7 +215,7 @@ namespace Crescent.UI.ContextMenus
             deleteButton.Click += async (_, _) =>
             {
                 string deletedDisplayName = modData.DisplayName.Cleaned();
-                ModsIO.WithdrawModFiles(pluginData, modData);
+                ModsIO.Withdraw(pluginData, modData);
                 modData.DeleteFiles(pluginData.StagingPath);
                 pluginData.RemoveMod(modData);
 

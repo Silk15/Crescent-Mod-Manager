@@ -73,7 +73,7 @@ namespace Crescent.UI.Controls.Tabs.Layouts
             StackPanel cardStack = new() { Spacing = 0 };
             cardStack.Children.Add(mod.thumbnailBorder);
             cardStack.Children.Add(mod.nameBlock);
-            cardStack.Children.Add(ModLayouts.CreateLine(new Thickness(0, 6, 0, 4)));
+            cardStack.Children.Add(ModLayouts.GetSeparator(new Thickness(0, 6, 0, 4)));
 
             Grid metaRow = new() { Margin = new Thickness(0, 0, 0, 6) };
             metaRow.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
@@ -110,7 +110,7 @@ namespace Crescent.UI.Controls.Tabs.Layouts
             datesGrid.Children.Add(mod.updatedDateBlock);
             datesGrid.Children.Add(mod.releaseDateBlock);
             detailsStack.Children.Add(datesGrid);
-            detailsStack.Children.Add(ModLayouts.CreateLine(new Thickness(0, 2, 0, 0)));
+            detailsStack.Children.Add(ModLayouts.GetSeparator(new Thickness(0, 2, 0, 0)));
 
             mod.foldoutContainer = detailsStack;
             cardStack.Children.Add(detailsStack);

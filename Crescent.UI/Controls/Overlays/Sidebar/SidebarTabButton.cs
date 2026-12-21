@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Transformation;
 
 namespace Crescent.UI.Controls.Sidebar
 {
@@ -18,7 +17,6 @@ namespace Crescent.UI.Controls.Sidebar
         public SidebarTabButton(string tabTitle) : base(ButtonStyle.Translucent)
         {
             Scale = false;
-            Height = double.NaN;
             HorizontalAlignment = HorizontalAlignment.Stretch;
             VerticalAlignment = VerticalAlignment.Stretch;
             HorizontalContentAlignment = HorizontalAlignment.Stretch;

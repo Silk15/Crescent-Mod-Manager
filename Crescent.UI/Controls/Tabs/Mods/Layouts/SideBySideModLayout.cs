@@ -69,7 +69,10 @@ namespace Crescent.UI.Controls.Tabs.Layouts
             mod.updatedDateBlock.HorizontalAlignment = HorizontalAlignment.Left;
             mod.releaseDateBlock.HorizontalAlignment = HorizontalAlignment.Right;
 
-            StackPanel containerStack = new() { Spacing = 0 };
+            StackPanel containerStack = new()
+            {
+                Spacing = 0
+            };
 
             Grid rowGrid = new();
             rowGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
@@ -108,10 +111,13 @@ namespace Crescent.UI.Controls.Tabs.Layouts
                 IsVisible = mod.isExpanded
             };
 
-            detailsStack.Children.Add(ModLayouts.CreateLine(new Thickness(0, 6, 0, 2)));
+            detailsStack.Children.Add(ModLayouts.GetSeparator(new Thickness(0, 6, 0, 2)));
             detailsStack.Children.Add(mod.descriptionBlock);
 
-            Grid datesGrid = new() { Margin = new Thickness(0, 1, 0, 2) };
+            Grid datesGrid = new()
+            {
+                Margin = new Thickness(0, 1, 0, 2)
+            };
             datesGrid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
             datesGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
 

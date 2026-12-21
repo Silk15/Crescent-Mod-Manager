@@ -7,6 +7,7 @@ using Crescent.Plugins;
 using Crescent.UI.Controls.Toasts;
 using Crescent.Versioning;
 using Silk.Utilities;
+
 using Version = Crescent.Versioning.Version;
 
 namespace Crescent.UI.Controls.Panels
@@ -73,7 +74,7 @@ namespace Crescent.UI.Controls.Panels
                     onPluginClicked?.Invoke(pluginData);
                 };
                 activeGrid.Children.Add(card);
-                activeCards[NormalizeName(pluginData.Name)] = card;
+                activeCards[NormaliseName(pluginData.Name)] = card;
             }
 
             if (activeGrid.Children.Count > 0 && !Children.Contains(activeGrid))
@@ -107,8 +108,8 @@ namespace Crescent.UI.Controls.Panels
                     GithubPluginInfo remote = remotePlugins[index];
                     if (string.IsNullOrEmpty(remote.name)) continue;
 
-                    string normalizedRemote = NormalizeName(remote.name);
-                    PluginData? matchedLocal = PluginData.InstalledPlugins.FirstOrDefault(plugin => NormalizeName(plugin.Name) == normalizedRemote);
+                    string normalizedRemote = NormaliseName(remote.name);
+                    PluginData? matchedLocal = PluginData.InstalledPlugins.FirstOrDefault(plugin => NormaliseName(plugin.Name) == normalizedRemote);
 
                     if (matchedLocal != null)
                     {
@@ -153,7 +154,7 @@ namespace Crescent.UI.Controls.Panels
             GC.Collect();
         }
 
-        public static string NormalizeName(string name) => name.Replace(" ", "").ToLowerInvariant();
+        public static string NormaliseName(string name) => name.Replace(" ", "").ToLowerInvariant();
 
         public async Task InstallPluginAsync(GithubPluginInfo remotePlugin, bool isUpdate)
         {

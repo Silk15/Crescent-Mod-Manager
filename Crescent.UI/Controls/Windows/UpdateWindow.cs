@@ -23,7 +23,10 @@ namespace Crescent.UI.Windows
             this.version = version;
             this.isPostUpdate = isPostUpdate;
             Background = Brushes.Transparent;
-            TransparencyLevelHint = new[] {WindowTransparencyLevel.Transparent};
+            TransparencyLevelHint = new[]
+            {
+                WindowTransparencyLevel.Transparent
+            };
 
             Title = isPostUpdate ? $"Updated to Crescent {version.version}" : $"Update Available ({version.version})";
             Width = 500;

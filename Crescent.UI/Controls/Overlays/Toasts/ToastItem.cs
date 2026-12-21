@@ -7,7 +7,7 @@ namespace Crescent.UI.Controls.Toasts
 {
     public class ToastItem : Border
     {
-        public const double FixedToastWidth = 360;
+        public const double ToastWidth = 360;
 
         public TextBlock titleBlock;
         public TextBlock messageBlock;
@@ -18,9 +18,9 @@ namespace Crescent.UI.Controls.Toasts
 
         public ToastItem(string title, string message, string detail, ToastType toastType)
         {
-            Width = FixedToastWidth;
-            MinWidth = FixedToastWidth;
-            MaxWidth = FixedToastWidth;
+            Width = ToastWidth;
+            MinWidth = ToastWidth;
+            MaxWidth = ToastWidth;
             Background = new LinearGradientBrush
             {
                 StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),

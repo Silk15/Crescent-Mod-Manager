@@ -7,9 +7,9 @@ namespace Crescent.UI.Controls
     {
         public event Action? onClick;
 
-        protected override void OnClick(RoutedEventArgs e)
+        protected override void OnClick(RoutedEventArgs evt)
         {
-            base.OnClick(e);
+            base.OnClick(evt);
             onClick?.Invoke();
         }
     }

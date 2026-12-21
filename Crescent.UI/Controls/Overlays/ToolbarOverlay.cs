@@ -11,14 +11,12 @@ namespace Crescent.UI.Controls.Toolbar
 {
     public class ToolbarOverlay : Grid
     {
-        public MainWindow mainWindow;
         public CrescentButton libraryButton;
         public CrescentButton settingsButton;
         public Border avatarBorder;
 
         public ToolbarOverlay(MainWindow mainWindow)
         {
-            this.mainWindow = mainWindow;
             Background = Colors.Overlay;
             Height = 50;
 
@@ -39,15 +37,15 @@ namespace Crescent.UI.Controls.Toolbar
                 Content = "Library",
                 Padding = new Thickness(14, 6)
             };
+            
             libraryButton.onClick += () => mainWindow.ShowLibrary();
-
             settingsButton = new(ButtonStyle.Translucent)
             {
                 Content = "Settings",
                 Padding = new Thickness(14, 6)
             };
+            
             settingsButton.onClick += () => mainWindow.ShowSettings();
-
             navigationStack.Children.Add(libraryButton);
             navigationStack.Children.Add(settingsButton);
 
@@ -118,7 +116,7 @@ namespace Crescent.UI.Controls.Toolbar
 
             avatarBorder.Child = new TextBlock
             {
-                Text = "N",
+                Text = " ",
                 FontWeight = FontWeight.Bold,
                 Foreground = Brushes.White,
                 HorizontalAlignment = HorizontalAlignment.Center,

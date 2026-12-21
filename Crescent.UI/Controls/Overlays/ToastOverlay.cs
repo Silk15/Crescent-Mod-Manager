@@ -8,7 +8,7 @@ namespace Crescent.UI.Controls.Toasts
     {
         public ToastOverlay()
         {
-            Width = ToastItem.FixedToastWidth;
+            Width = ToastItem.ToastWidth;
             HorizontalAlignment = HorizontalAlignment.Right;
             VerticalAlignment = VerticalAlignment.Bottom;
             Margin = new Thickness(0, 0, 24, 24);

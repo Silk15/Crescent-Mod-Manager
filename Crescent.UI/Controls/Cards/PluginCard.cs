@@ -16,7 +16,6 @@ namespace Crescent.UI.Controls
     {
         public Button? actionButton;
         public Image? glowImage;
-        public Border? playtimeBadge;
         public Rotate3DTransform rotateTransform;
         public ScaleTransform scaleTransform;
         public Border? shineOverlay;
@@ -39,7 +38,6 @@ namespace Crescent.UI.Controls
             {
                 rootGrid.Children.Add(GetGlow());
                 rootGrid.Children.Add(GetPoster());
-                rootGrid.Children.Add(GetPlaytimeBadge(pluginData));
                 if (hasUpdate) rootGrid.Children.Add(GetActionButton("Update"));
             }
             catch (Exception ex)
@@ -181,6 +179,7 @@ namespace Crescent.UI.Controls
 
             posterGrid.Children.Add(posterImage);
 
+            RenderOptions.SetBitmapInterpolationMode(posterImage, BitmapInterpolationMode.HighQuality);
             shineOverlay = new Border
             {
                 Background = new LinearGradientBrush
@@ -242,42 +241,6 @@ namespace Crescent.UI.Controls
             return glowImage;
         }
 
-        public Border GetPlaytimeBadge(PluginData pluginData)
-        {
-            playtimeBadge = new Border
-            {
-                Background = new SolidColorBrush(Color.FromArgb(235, 22, 22, 22)),
-                CornerRadius = new CornerRadius(4),
-                Padding = new Thickness(18, 8),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Bottom,
-                Margin = new Thickness(0, 0, 0, -14),
-                ZIndex = 10,
-                RenderTransform = TransformOperations.Parse("translateY(0px)"),
-                Transitions = new Transitions
-                {
-                    new TransformOperationsTransition
-                    {
-                        Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(160)
-                    }
-                }
-            };
-
-            TimeSpan timeSpan = TimeSpan.FromSeconds(pluginData.playTime);
-            string formattedTime = timeSpan.TotalHours >= 2 ? $"{timeSpan.TotalHours:0.#} hours" : $"{timeSpan.Minutes} minutes";
-            playtimeBadge.Child = new TextBlock
-            {
-                Text = formattedTime,
-                Foreground = Brushes.LightGray,
-                FontSize = 13,
-                FontWeight = FontWeight.Bold,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-
-            return playtimeBadge;
-        }
-
         public Button GetActionButton(string text)
         {
             actionButton = new Button
@@ -302,7 +265,6 @@ namespace Crescent.UI.Controls
             Background = Colors.Hover;
             if (glowImage != null) glowImage.Opacity = 0.35;
             if (shineOverlay != null) shineOverlay.Opacity = 0.4;
-            if (playtimeBadge != null) playtimeBadge.RenderTransform = new TranslateTransform(0, -4);
         }
 
         public void StopHover(object? trigger, PointerEventArgs eventArgs)
@@ -315,7 +277,6 @@ namespace Crescent.UI.Controls
             Background = Colors.Button;
             if (glowImage != null) glowImage.Opacity = 0.0;
             if (shineOverlay != null) shineOverlay.Opacity = 0.0;
-            if (playtimeBadge != null) playtimeBadge.RenderTransform = new TranslateTransform(0, 0);
         }
 
         private void StartPress(object? sender, PointerPressedEventArgs eventArgs)
@@ -328,7 +289,6 @@ namespace Crescent.UI.Controls
                 translateTransform.Y = -4;
 
                 Background = Colors.Click;
-                if (playtimeBadge != null) playtimeBadge.RenderTransform = new TranslateTransform(0, -1);
             }
         }
 
@@ -352,7 +312,6 @@ namespace Crescent.UI.Controls
                 }
 
                 Background = IsPointerOver ? Colors.Hover : Colors.Button;
-                if (playtimeBadge != null) playtimeBadge.RenderTransform = new TranslateTransform(0, IsPointerOver ? -4 : 0);
                 if (IsPointerOver) onClick?.Invoke(this);
             }
         }

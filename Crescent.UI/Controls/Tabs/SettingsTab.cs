@@ -117,11 +117,8 @@ namespace Crescent.UI.Controls.Tabs
         public Border GetThemeSettings()
         {
             StackPanel sectionStack = SettingsUtils.GetSectionContainer("Appearance & Artwork", out Border cardBorder);
-
             sectionStack.Children.Add(GetThemeAssetRow("Game Poster", t => t.GetPosterName(), (t, val) => t.posterName = val, 2, 3));
-
             sectionStack.Children.Add(GetThemeAssetRow("Background Artwork", t => t.GetBackgroundName(), (t, val) => t.backgroundName = val, 16, 9));
-
             return cardBorder;
         }
 

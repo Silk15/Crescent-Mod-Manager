@@ -16,10 +16,14 @@ namespace Crescent.UI.Dialogs
             Title = windowTitle;
             Width = 600;
             SizeToContent = SizeToContent.Height;
-            WindowStartupLocation = WindowStartupLocation.CenterOwner;
             Background = Colors.MainGradient;
             CanResize = false;
+            WindowDecorations = WindowDecorations.None;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            Owner = Application.MainWindow;
+            Focusable = true;
             Icon = new WindowIcon(AssetLoader.Open(new Uri(MainWindow.IconUri)));
+            ShowInTaskbar = true;
         }
 
         public static StackPanel GetBasePanel(string promptText) => new()

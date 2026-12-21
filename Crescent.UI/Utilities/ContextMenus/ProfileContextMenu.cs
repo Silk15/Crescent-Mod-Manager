@@ -80,8 +80,7 @@ namespace Crescent.UI.ContextMenus
                 Margin = new(10, 0, 10, 0)
             };
 
-            importButton.Click += async (_, _) => { await ProfilePanel.ImportProfileAsync(pluginData, sidebarOverlay); };
-
+            importButton.Click += async (_, _) => await ProfilePanel.ImportProfileAsync(pluginData, sidebarOverlay);
             return importButton;
         }
 
@@ -94,8 +93,7 @@ namespace Crescent.UI.ContextMenus
                 Margin = new(10, 0, 10, 0)
             };
 
-            exportButton.Click += async (_, _) => { await ProfilePanel.ExportProfileAsync(pluginData, profileData, sidebarOverlay); };
-
+            exportButton.Click += async (_, _) => await ProfilePanel.ExportProfileAsync(pluginData, profileData, sidebarOverlay);
             return exportButton;
         }
 
@@ -123,8 +121,7 @@ namespace Crescent.UI.ContextMenus
                         if (!string.IsNullOrEmpty(newName) && !string.Equals(newName, profileData.name, StringComparison.OrdinalIgnoreCase))
                         {
                             profileData.name = newName;
-                            if (wasSelected)
-                                pluginData.selectedProfileName = newName;
+                            if (wasSelected) pluginData.selectedProfileName = newName;
 
                             await pluginData.SaveAsync();
                             sidebarOverlay.profilePanel?.RenderProfiles();
@@ -156,8 +153,8 @@ namespace Crescent.UI.ContextMenus
                 try
                 {
                     if (plugin.Profiles.Count <= 1) return;
-
                     plugin.profiles.Remove(profile);
+                    
                     if (string.Equals(plugin.selectedProfileName, profile.name, StringComparison.OrdinalIgnoreCase))
                         plugin.selectedProfileName = plugin.Profiles.FirstOrDefault()?.name ?? "Default";
 

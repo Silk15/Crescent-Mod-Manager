@@ -103,7 +103,7 @@ namespace Crescent.UI.Controls.Tabs.Layouts
                 IsVisible = mod.isExpanded
             };
 
-            detailsStack.Children.Add(ModLayouts.CreateLine(new Thickness(0, 6, 0, 2)));
+            detailsStack.Children.Add(ModLayouts.GetSeparator(new Thickness(0, 6, 0, 2)));
             detailsStack.Children.Add(mod.descriptionBlock);
 
             StackPanel datesPanel = new()

@@ -14,8 +14,6 @@ namespace Crescent.UI.Controls.Sidebar
     {
         public readonly List<Type> tabTypes = new()
         {
-            typeof(ConsoleTab),
-            typeof(LogsTab),
             typeof(ModsTab),
             typeof(LoadOrderTab),
             typeof(SettingsTab),
@@ -29,7 +27,6 @@ namespace Crescent.UI.Controls.Sidebar
         public OverlaySeparator overlaySeparator;
         public ProfilePanel profilePanel;
         public Grid contentPanel;
-        public TextBlock? deploymentText;
         public PluginData? currentGame;
 
         public List<ISidebarTab> sidebarTabs = new();
@@ -81,7 +78,7 @@ namespace Crescent.UI.Controls.Sidebar
             };
 
             sidebarLayoutPanel.Children.Add(GetCoverArt(plugin));
-            sidebarLayoutPanel.Children.Add(GetModManagementPanel(plugin));
+            sidebarLayoutPanel.Children.Add(GetModManagementPanel());
             sidebarLayoutPanel.Children.Add(profilePanel = new ProfilePanel(plugin, this));
 
             SetRow(sidebarLayoutPanel, 0);
@@ -194,7 +191,7 @@ namespace Crescent.UI.Controls.Sidebar
 
         #region Deployment & Withdrawal
 
-        public Border GetModManagementPanel(PluginData pluginData)
+        public Border GetModManagementPanel()
         {
             Border managementBorder = new()
             {
@@ -216,8 +213,6 @@ namespace Crescent.UI.Controls.Sidebar
 
             modManagementGrid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
             modManagementGrid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
-
-            modManagementGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             modManagementGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 
             CrescentButton deployButtonControl = GetDeployButton();
@@ -234,33 +229,8 @@ namespace Crescent.UI.Controls.Sidebar
             SetRow(withdrawButtonControl, 0);
             SetColumn(withdrawButtonControl, 1);
 
-            CrescentButton playButton = new(Colors.Hover)
-            {
-                Content = "Play",
-                Height = 36,
-                HorizontalAlignment = HorizontalAlignment.Stretch
-            };
-
-            ToolTip.SetTip(playButton, "Launches the game with Crescent, unlocking extra logging and info.");
-            playButton.onClick += () =>
-            {
-                if (string.IsNullOrEmpty(pluginData.ExePath) || !File.Exists(pluginData.ExePath))
-                    ToastManager.Show("Executable Not Set", $"Set the executable path for {pluginData.Name} in Settings first!", ToastType.Warning);
-
-                ConsoleTab? consoleTab = GetTab<ConsoleTab>();
-                if (consoleTab == null) return;
-
-                OpenTab(consoleTab);
-                consoleTab.TryOpenGame();
-            };
-
-            SetRow(playButton, 1);
-            SetColumn(playButton, 0);
-            SetColumnSpan(playButton, 2);
-
             modManagementGrid.Children.Add(deployButtonControl);
             modManagementGrid.Children.Add(withdrawButtonControl);
-            modManagementGrid.Children.Add(playButton);
 
             managementBorder.Child = modManagementGrid;
             return managementBorder;

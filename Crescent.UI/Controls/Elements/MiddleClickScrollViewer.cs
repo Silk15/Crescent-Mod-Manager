@@ -55,24 +55,24 @@ namespace Crescent.UI.Controls
             }
         }
 
-        private void OnMiddlePointerReleased(object? sender, PointerReleasedEventArgs e)
+        private void OnMiddlePointerReleased(object? sender, PointerReleasedEventArgs evt)
         {
-            if (origin.HasValue && e.InitialPressMouseButton == MouseButton.Middle)
+            if (origin.HasValue && evt.InitialPressMouseButton == MouseButton.Middle)
             {
-                StopAutoScroll(e.Pointer);
-                e.Handled = true;
+                StopAutoScroll(evt.Pointer);
+                evt.Handled = true;
             }
         }
 
-        protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+        protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs evt)
         {
-            base.OnPointerCaptureLost(e);
+            base.OnPointerCaptureLost(evt);
             StopAutoScroll(null);
         }
 
-        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs evt)
         {
-            base.OnDetachedFromVisualTree(e);
+            base.OnDetachedFromVisualTree(evt);
             StopAutoScroll(null);
         }
 
@@ -85,7 +85,7 @@ namespace Crescent.UI.Controls
             Cursor = Cursor.Default;
         }
 
-        private void OnAutoScrollTick(object? sender, EventArgs e)
+        private void OnAutoScrollTick(object? sender, EventArgs evt)
         {
             if (origin.HasValue && velocity != Vector.Zero)
                 Offset = new Vector(Offset.X + velocity.X, Offset.Y + velocity.Y);

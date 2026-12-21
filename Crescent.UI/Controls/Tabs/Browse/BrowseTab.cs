@@ -190,7 +190,6 @@ namespace Crescent.UI.Controls.Tabs
         private void OnParentScrollChanged(object? sender, ScrollChangedEventArgs e)
         {
             UpdateVirtualisation();
-
             if (parentMiddleClickScrollViewer == null || isLoading || isLoadingMore || !hasMoreMods) return;
 
             double maxOffset = parentMiddleClickScrollViewer.Extent.Height - parentMiddleClickScrollViewer.Viewport.Height;
@@ -254,8 +253,7 @@ namespace Crescent.UI.Controls.Tabs
                 }
 
                 double cardTop = listTopInViewport + bounds.Y;
-                double cardHeight = bounds.Height > 0 ? bounds.Height : card.EstimatedHeight;
-                double cardBottom = cardTop + cardHeight;
+                double cardBottom = cardTop + bounds.Height > 0 ? bounds.Height : card.EstimatedHeight;
 
                 if (cardBottom >= realizeTop && cardTop <= realizeBottom) card.Realise();
                 else if (cardBottom < virtualizeTop || cardTop > virtualizeBottom) card.Virtualise();
@@ -587,7 +585,7 @@ namespace Crescent.UI.Controls.Tabs
             foreach (KeyValuePair<string, List<string>> group in NexusTagGroups)
             {
                 if (flyoutStack.Children.Count > 0)
-                    flyoutStack.Children.Add(ModLayouts.CreateLine(new Thickness(0, 4, 0, 2)));
+                    flyoutStack.Children.Add(ModLayouts.GetSeparator(new Thickness(0, 4, 0, 2)));
 
                 flyoutStack.Children.Add(new TextBlock
                 {
@@ -671,7 +669,6 @@ namespace Crescent.UI.Controls.Tabs
         private async Task LoadTrendingSectionAsync()
         {
             if (pluginData == null || trendingTopHeroGrid == null || trendingBottomGrid == null) return;
-
             try
             {
                 List<JObject> trendingMods = await NexusUtils.GetTrendingAsync(pluginData.API.Name, excludedTags);

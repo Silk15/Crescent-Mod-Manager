@@ -169,12 +169,12 @@ namespace Crescent.UI.Nxm
 
         #region URI & URL Parsing
 
-        public static NxmLinkData? ParseNxmUri(string uriString)
+        public static NxmLink? ParseNxmUri(string uriString)
         {
             Match match = NxmUriRegex.Match(uriString.Trim());
             if (!match.Success) return null;
 
-            NxmLinkData linkData = new()
+            NxmLink link = new()
             {
                 GameDomain = match.Groups[1].Value,
                 ModId = match.Groups[2].Value,
@@ -193,13 +193,13 @@ namespace Crescent.UI.Nxm
                     string keyName = Uri.UnescapeDataString(keyValuePair[0]).ToLowerInvariant();
                     string keyValue = Uri.UnescapeDataString(keyValuePair[1]);
 
-                    if (keyName == QueryParamKey) linkData.Key = keyValue;
-                    else if (keyName == QueryParamExpires) linkData.Expires = keyValue;
-                    else if (keyName == QueryParamUserId) linkData.UserId = keyValue;
+                    if (keyName == QueryParamKey) link.Key = keyValue;
+                    else if (keyName == QueryParamExpires) link.Expires = keyValue;
+                    else if (keyName == QueryParamUserId) link.UserId = keyValue;
                 }
             }
 
-            return linkData;
+            return link;
         }
 
         public static bool TryExtractNexusWebUrlInfo(string inputUrl, out string gameDomain, out string nexusId, out string specificFileId)
@@ -209,8 +209,7 @@ namespace Crescent.UI.Nxm
             specificFileId = string.Empty;
 
             Match webMatch = NexusWebUrlRegex.Match(inputUrl);
-            if (!webMatch.Success) 
-                return false;
+            if (!webMatch.Success) return false;
             
             gameDomain = webMatch.Groups[1].Value;
             nexusId = webMatch.Groups[2].Value;
@@ -246,7 +245,7 @@ namespace Crescent.UI.Nxm
             if (string.IsNullOrWhiteSpace(inputUrl)) return false;
             if (inputUrl.StartsWith(NxmSchemePrefix, StringComparison.OrdinalIgnoreCase))
             {
-                NxmLinkData? nxmData = ParseNxmUri(inputUrl);
+                NxmLink? nxmData = ParseNxmUri(inputUrl);
                 if (nxmData == null)
                 {
                     ToastManager.Show("Invalid NXM Link", "Could not parse the provided nxm:// URI", ToastType.Error);

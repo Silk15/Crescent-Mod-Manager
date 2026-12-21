@@ -24,7 +24,6 @@ namespace Crescent.UI.Controls.Toolbar
             Height = 24;
             Content = image;
             RenderOptions.SetBitmapInterpolationMode(image, BitmapInterpolationMode.HighQuality);
-
             toastStack = new()
             {
                 Spacing = 6,
@@ -46,15 +45,14 @@ namespace Crescent.UI.Controls.Toolbar
                 Placement = PlacementMode.BottomEdgeAlignedRight,
                 Content = scrollViewer
             };
+            
             flyout.Opening += (_, _) => PopulateToasts();
-
             Flyout = flyout;
         }
 
         private void PopulateToasts()
         {
             toastStack.Children.Clear();
-
             if (ToastManager.toastHistory.Count == 0)
             {
                 toastStack.Children.Add(new TextBlock
@@ -78,7 +76,11 @@ namespace Crescent.UI.Controls.Toolbar
                     ClipToBounds = true
                 };
 
-                StackPanel stackPanel = new() {Spacing = 2};
+                StackPanel stackPanel = new()
+                {
+                    Spacing = 2
+                };
+                
                 stackPanel.Children.Add(new TextBlock
                 {
                     Text = toastData.name,

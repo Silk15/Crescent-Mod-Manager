@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Crescent.APIs.NexusMods;
@@ -14,9 +13,9 @@ namespace Crescent.UI.Queues
 {
     public static class ModDownloadQueue
     {
-        private static readonly ConcurrentQueue<QueuedDownloadItem> Queue = new();
-        private static readonly HashSet<string> ActiveOrQueuedIds = new();
-        private static int isProcessing;
+        public static readonly ConcurrentQueue<QueuedDownloadItem> Queue = new();
+        public static readonly HashSet<string> ActiveOrQueuedIds = new();
+        public static int isProcessing;
 
         public static int QueuedCount => Queue.Count;
         public static event Action? onQueueChanged;
@@ -52,18 +51,16 @@ namespace Crescent.UI.Queues
                 }
 
                 if (IsModQueued(nexusId)) return false;
-
                 string initialName = !string.IsNullOrEmpty(modName) ? modName : $"Mod #{nexusId}";
                 ShowProgressToast("Checking Requirements", $"Checking requirements for {initialName}...", pluginData.Name, 0, true);
 
                 List<RequirementNode> allRequirements = new();
                 string resolvedModName = initialName;
-
                 await Task.Run(async () =>
                 {
                     if (string.IsNullOrEmpty(modName)) resolvedModName = await NexusUtils.GetModNameAsync(gameDomain, nexusId) ?? initialName;
                     ShowProgressToast("Checking Requirements", $"Querying dependencies for {resolvedModName}...", pluginData.Name, 25, true);
-                    await CollectRequirementsRecursiveAsync(pluginData, gameDomain, nexusId, allRequirements, new HashSet<string>(), 0);
+                    await GetRequirementsRecursiveAsync(pluginData, gameDomain, nexusId, allRequirements, new HashSet<string>(), 0);
                 });
 
                 List<RequirementNode> uninstalledRequired = allRequirements.Where(req => !req.IsOptional && !req.IsInstalled && !req.IsExternal).ToList();
@@ -81,7 +78,6 @@ namespace Crescent.UI.Queues
                 {
                     CloseProgressToast();
                     bool confirmed = false;
-
                     await Dispatcher.UIThread.InvokeAsync(async () =>
                     {
                         ModDownloadDialog dialog = new(pluginData, gameDomain, nexusId, resolvedModName, allRequirements);
@@ -111,7 +107,7 @@ namespace Crescent.UI.Queues
             }
         }
 
-        private static async Task CollectRequirementsRecursiveAsync(PluginData pluginData, string gameDomain, string currentNexusId, List<RequirementNode> collected, HashSet<string> visited, int depth)
+        public static async Task GetRequirementsRecursiveAsync(PluginData pluginData, string gameDomain, string currentNexusId, List<RequirementNode> collected, HashSet<string> visited, int depth)
         {
             if (depth > 3 || !visited.Add(currentNexusId)) return;
 
@@ -130,7 +126,7 @@ namespace Crescent.UI.Queues
                 if (!node.IsOptional && !node.IsExternal && !node.IsInstalled && !string.IsNullOrEmpty(node.NexusId))
                 {
                     ShowProgressToast("Checking Requirements", $"Checking sub-requirements for {node.ModName}...", pluginData.Name, 60, true);
-                    await CollectRequirementsRecursiveAsync(pluginData, gameDomain, node.NexusId, collected, visited, depth + 1);
+                    await GetRequirementsRecursiveAsync(pluginData, gameDomain, node.NexusId, collected, visited, depth + 1);
                 }
             }
         }
@@ -162,7 +158,7 @@ namespace Crescent.UI.Queues
             Task.Run(ProcessQueueAsync).FireAndForget();
         }
 
-        private static async Task ProcessQueueAsync()
+        public static async Task ProcessQueueAsync()
         {
             if (Interlocked.CompareExchange(ref isProcessing, 1, 0) != 0) return;
             PluginData? lastPluginData = null;
@@ -190,7 +186,7 @@ namespace Crescent.UI.Queues
                         }
                         else
                         {
-                            bool success = await DownloadSingleNexusModAsync(item);
+                            bool success = await DownloadModAsync(item);
                             if (success) completedInBatch++;
                         }
                     }
@@ -238,7 +234,7 @@ namespace Crescent.UI.Queues
             }
         }
 
-        private static async Task<bool> DownloadSingleNexusModAsync(QueuedDownloadItem item)
+        public static async Task<bool> DownloadModAsync(QueuedDownloadItem item)
         {
             if (string.IsNullOrEmpty(item.PluginData.StagingPath))
             {
@@ -293,14 +289,14 @@ namespace Crescent.UI.Queues
             return true;
         }
 
-        private static void NotifyQueueChanged() => Dispatcher.UIThread.Post(() => onQueueChanged?.Invoke());
+        public static void NotifyQueueChanged() => Dispatcher.UIThread.Post(() => onQueueChanged?.Invoke());
 
-        private static void ShowToast(string title, string message, ToastType type, int duration, string detail) => Dispatcher.UIThread.Post(() => ToastManager.Show(title, message, type, duration, detail));
+        public static void ShowToast(string title, string message, ToastType type, int duration, string detail) => Dispatcher.UIThread.Post(() => ToastManager.Show(title, message, type, duration, detail));
 
-        private static void ShowProgressToast(string title, string message, string detail, double percent, bool indeterminate) => Dispatcher.UIThread.Post(() => ToastManager.ShowProgress(title, message, detail, percent, indeterminate));
+        public static void ShowProgressToast(string title, string message, string detail, double percent, bool indeterminate) => Dispatcher.UIThread.Post(() => ToastManager.ShowProgress(title, message, detail, percent, indeterminate));
 
-        private static void CompleteProgressToast(string title, string message, ToastType type, int duration, string detail) => Dispatcher.UIThread.Post(() => ToastManager.CompleteProgress(title, message, type, duration, detail));
+        public static void CompleteProgressToast(string title, string message, ToastType type, int duration, string detail) => Dispatcher.UIThread.Post(() => ToastManager.CompleteProgress(title, message, type, duration, detail));
 
-        private static void CloseProgressToast() => Dispatcher.UIThread.Post(ToastManager.OnProgressDialogClosed);
+        public static void CloseProgressToast() => Dispatcher.UIThread.Post(ToastManager.OnProgressDialogClosed);
     }
 }

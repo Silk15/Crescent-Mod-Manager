@@ -11,7 +11,7 @@ namespace Crescent.UI.Controls.Tabs
 
         public static IModLayout Get(ModGridType gridType) => Layouts.TryGetValue(gridType, out IModLayout? layout) ? layout : Layouts[ModGridType.Rows];
 
-        public static Border CreateLine(Thickness margin) => new()
+        public static Border GetSeparator(Thickness margin) => new()
         {
             Height = 1,
             Background = Colors.Separator,

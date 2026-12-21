@@ -53,6 +53,8 @@ namespace Crescent.UI.Controls
                 using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
                 Source = new Bitmap(stream);
             }
+            
+            RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.HighQuality);
         }
 
         private void DisposeCurrentBitmap()

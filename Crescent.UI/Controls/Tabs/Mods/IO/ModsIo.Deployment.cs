@@ -8,7 +8,7 @@ namespace Crescent.UI.Controls.Tabs
 {
     public static partial class ModsIO
     {
-        public static void SyncModDeploymentState(PluginData plugin, ModData modData)
+        public static void SyncDeployment(PluginData plugin, ModData modData)
         {
             if (string.IsNullOrEmpty(plugin.DeploymentPath) || !Directory.Exists(plugin.DeploymentPath))
             {
@@ -32,7 +32,7 @@ namespace Crescent.UI.Controls.Tabs
                 return;
             }
 
-            string? stagingFolder = ResolveExtractedModDirectory(plugin, modData);
+            string? stagingFolder = GetExtractedDirectory(plugin, modData);
             if (string.IsNullOrEmpty(stagingFolder) || !Directory.Exists(stagingFolder))
             {
                 modData.isDeployed = false;
@@ -64,7 +64,7 @@ namespace Crescent.UI.Controls.Tabs
             modData.isDeployed = true;
         }
 
-        public static void WithdrawModFiles(PluginData plugin, ModData modData)
+        public static void Withdraw(PluginData plugin, ModData modData)
         {
             try
             {
@@ -87,7 +87,7 @@ namespace Crescent.UI.Controls.Tabs
                 DeleteFileOrSymlink(targetFile);
             }
 
-            string? stagingDirectory = ResolveExtractedModDirectory(plugin, modData);
+            string? stagingDirectory = GetExtractedDirectory(plugin, modData);
             if (!string.IsNullOrEmpty(stagingDirectory) && Directory.Exists(stagingDirectory))
             {
                 string[] files = Directory.GetFiles(stagingDirectory, "*.*", SearchOption.AllDirectories);
@@ -121,7 +121,7 @@ namespace Crescent.UI.Controls.Tabs
 
         private static void EnableManualInstall(PluginData plugin, ModData modData, string manualFolder, string fileName, bool directoryExists)
         {
-            if (modData.isDeployed) WithdrawModFiles(plugin, modData);
+            if (modData.isDeployed) Withdraw(plugin, modData);
 
             modData.isManual = true;
             string rootPath = Path.Combine(plugin.StagingPath, fileName);
@@ -138,7 +138,7 @@ namespace Crescent.UI.Controls.Tabs
                     File.Move(rootPath, manualPath);
             }
 
-            string cleanModName = directoryExists ? fileName : StripArchiveExtension(fileName);
+            string cleanModName = directoryExists ? fileName : RemoveArchiveExtension(fileName);
             string manualDirectory = Path.Combine(manualFolder, cleanModName);
             string extractedDirectory = Path.Combine(plugin.StagingPath, cleanModName);
 
@@ -179,20 +179,18 @@ namespace Crescent.UI.Controls.Tabs
 
         private static void DisableManualInstall(PluginData plugin, ModData modData, string manualFolder, string fileName, bool directoryExists)
         {
-            WithdrawModFiles(plugin, modData);
+            Withdraw(plugin, modData);
             modData.isManual = false;
 
             string manualPath = Path.Combine(manualFolder, fileName);
             string rootPath = Path.Combine(plugin.StagingPath, fileName);
 
-            string cleanModName = directoryExists ? fileName : StripArchiveExtension(fileName);
+            string cleanModName = directoryExists ? fileName : RemoveArchiveExtension(fileName);
             string manualDirectory = Path.Combine(manualFolder, cleanModName);
 
             if (directoryExists)
             {
-                if (Directory.Exists(manualPath) && !Directory.Exists(rootPath))
-                    Directory.Move(manualPath, rootPath);
-
+                if (Directory.Exists(manualPath) && !Directory.Exists(rootPath)) Directory.Move(manualPath, rootPath);
                 modData.filePath = rootPath;
             }
             else

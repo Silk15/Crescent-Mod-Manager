@@ -22,22 +22,13 @@ namespace Crescent.UI.Controls.Tabs
             ".cache"
         };
 
-        public static readonly List<string> LegacyPrivilegedFolders = new()
-        {
-            "Profiles",
-            "Archive",
-            "Archives",
-            "Manual",
-            ".backup"
-        };
-
         public static bool IsPrivilegedFolder(string directoryName)
         {
             if (string.IsNullOrEmpty(directoryName)) return false;
-            return PrivilegedFolders.AnyEquals(directoryName) || LegacyPrivilegedFolders.AnyEquals(directoryName);
+            return PrivilegedFolders.AnyEquals(directoryName);
         }
 
-        public static string StripArchiveExtension(string pathOrName)
+        public static string RemoveArchiveExtension(string pathOrName)
         {
             if (string.IsNullOrEmpty(pathOrName)) return string.Empty;
             for (int index = 0; index < ArchiveExtensions.Length; index++)
@@ -86,7 +77,7 @@ namespace Crescent.UI.Controls.Tabs
             return diskName.Contains('.') ? diskName + ".zip" : diskName;
         }
 
-        private static string? ResolveExtractedModDirectory(PluginData plugin, ModData modData)
+        private static string? GetExtractedDirectory(PluginData plugin, ModData modData)
         {
             if (!string.IsNullOrEmpty(modData.filePath) && Directory.Exists(modData.filePath))
                 return modData.filePath;
@@ -94,7 +85,7 @@ namespace Crescent.UI.Controls.Tabs
             if (string.IsNullOrEmpty(plugin.StagingPath)) return null;
 
             string baseFolder = modData.isManual ? Path.Combine(plugin.StagingPath, PluginData.Manual) : plugin.StagingPath;
-            string cleanName = StripArchiveExtension(modData.modName);
+            string cleanName = RemoveArchiveExtension(modData.modName);
             string candidate = Path.Combine(baseFolder, cleanName);
             if (Directory.Exists(candidate)) return candidate;
 

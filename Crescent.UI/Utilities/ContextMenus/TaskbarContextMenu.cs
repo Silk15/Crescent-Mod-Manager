@@ -12,10 +12,9 @@ namespace Crescent.UI.ContextMenus
                 ToolTipText = MainWindow.TitleText,
                 Icon = mainWindow.Icon,
                 Menu = new NativeMenu(),
-                
             };
             
-            trayIcon.Clicked += (s, e) =>
+            trayIcon.Clicked += (_, _) =>
             {
                 if (mainWindow.IsVisible) mainWindow.Hide();
                 else
@@ -47,7 +46,7 @@ namespace Crescent.UI.ContextMenus
         public static NativeMenuItem GetCloseItem(MainWindow mainWindow)
         {
             NativeMenuItem exitItem = new("Exit");
-            exitItem.Click += (s, e) => Application.ExitApplication();
+            exitItem.Click += (_, _) => Application.ExitApplication();
             return exitItem;
         }
     }

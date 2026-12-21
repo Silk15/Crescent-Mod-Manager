@@ -7,8 +7,6 @@ namespace Crescent.UI
     public class Settings
     {
         public static readonly string SettingsPath = Path.Combine(Runtime.DataPath, "settings.json");
-
-        private static Settings? instance;
         
         public bool confirmDependenciesBeforeInstall = true;
         public bool enableDiscordPresence;
@@ -23,6 +21,8 @@ namespace Crescent.UI
         public bool maximised;
 
         public Vector2 windowSize = new(1500, 900);
+        
+        private static Settings? instance;
 
         public static Settings Instance
         {

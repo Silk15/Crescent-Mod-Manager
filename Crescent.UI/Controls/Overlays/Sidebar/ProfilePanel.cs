@@ -41,7 +41,6 @@ namespace Crescent.UI.Controls.Sidebar
             };
 
             Grid headerGrid = GetProfileHeader(pluginData);
-
             StackPanel gridHost = new()
             {
                 HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -87,8 +86,8 @@ namespace Crescent.UI.Controls.Sidebar
                 FontWeight = FontWeight.SemiBold,
                 VerticalAlignment = VerticalAlignment.Center
             };
+            
             Grid.SetColumn(profileTitle, 0);
-
             CrescentButton addProfileButton = new(ButtonStyle.Transparent)
             {
                 Content = "+",
@@ -97,8 +96,8 @@ namespace Crescent.UI.Controls.Sidebar
                 Padding = new(0),
                 FontSize = 15
             };
+            
             Grid.SetColumn(addProfileButton, 1);
-
             CrescentButton moreOptionsButton = new(ButtonStyle.Transparent)
             {
                 Content = "⋮",
@@ -107,8 +106,8 @@ namespace Crescent.UI.Controls.Sidebar
                 Padding = new(0),
                 FontSize = 14
             };
+            
             Grid.SetColumn(moreOptionsButton, 2);
-
             addProfileButton.onClick += async () => await AddProfileAsync(plugin);
             moreOptionsButton.onClick += () =>
             {
@@ -137,8 +136,8 @@ namespace Crescent.UI.Controls.Sidebar
                 CornerRadius = new CornerRadius(16),
                 Margin = new(10, 5, 10, 0)
             };
+            
             importItem.Click += async (_, _) => await ImportProfileAsync(plugin, sidebar);
-
             MenuItem exportSubMenu = new()
             {
                 Header = "Export Profile",
@@ -194,7 +193,6 @@ namespace Crescent.UI.Controls.Sidebar
             {
                 ProfileData profile = profiles[index];
                 bool isActive = string.Equals(profile.name, plugin.selectedProfileName, StringComparison.OrdinalIgnoreCase);
-
                 ProfileButton profileButton = new(profile.name, isActive)
                 {
                     ContextMenu = ProfileContextMenu.Get(plugin, profile, sidebar)

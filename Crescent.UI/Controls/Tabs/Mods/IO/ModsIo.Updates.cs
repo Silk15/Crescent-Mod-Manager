@@ -36,7 +36,7 @@ namespace Crescent.UI.Controls.Tabs
             await pluginData.SaveAsync();
         }
 
-        public static async Task CheckAllUpdatesManualAsync(PluginData? pluginData, Action<ModData>? onModUpdated, Action? onCompleted)
+        public static async Task CheckUpdatesAsync(PluginData? pluginData, Action<ModData>? onModUpdated, Action? onCompleted)
         {
             if (pluginData == null) return;
 
@@ -79,8 +79,8 @@ namespace Crescent.UI.Controls.Tabs
                 }
 
                 string fallbackName = $"{cleanDisplayName}.zip";
-                Progress<double> downloadProgress = new(percent => { ToastManager.ShowProgress("Updating Mod", $"Downloading {cleanDisplayName} ({percent:0}%)...", $"v{modData.version} → v{modData.LatestVersion}", percent, false); });
-
+                Progress<double> downloadProgress = new(percent => ToastManager.ShowProgress("Updating Mod", $"Downloading {cleanDisplayName} ({percent:0}%)...", $"v{modData.version} → v{modData.LatestVersion}", percent)); 
+                
                 string? tempFilePath = await NexusUtils.DownloadFileAsync(downloadUrl, tempDownloadFolder, fallbackName, downloadProgress);
                 if (string.IsNullOrEmpty(tempFilePath) || !File.Exists(tempFilePath))
                 {
@@ -92,7 +92,7 @@ namespace Crescent.UI.Controls.Tabs
                 bool wasManual = modData.isManual;
                 string oldModName = modData.modName;
 
-                WithdrawModFiles(plugin, modData);
+                Withdraw(plugin, modData);
                 modData.DeleteFiles(plugin.StagingPath);
 
                 string targetBaseDirectory = wasManual ? Path.Combine(plugin.StagingPath, PluginData.Manual) : plugin.StagingPath;
@@ -107,6 +107,7 @@ namespace Crescent.UI.Controls.Tabs
                 modData.modName = fileName;
                 modData.displayName = string.Empty;
                 modData.version = NexusUtils.TryCleanVersion(modData.LatestVersion);
+                
                 if (string.IsNullOrEmpty(modData.version)) modData.version = modData.LatestVersion;
                 modData.UpdateAvailable = false;
                 modData.HasCheckedForUpdate = true;

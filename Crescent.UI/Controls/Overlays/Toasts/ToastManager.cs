@@ -14,8 +14,6 @@ namespace Crescent.UI.Controls.Toasts
         private static DateTime lastCompletedTime = DateTime.MinValue;
         private static string lastCompletedMessage = string.Empty;
 
-        public static bool Initialised => toastOverlay != null;
-
         public static ToastOverlay Initialize()
         {
             toastOverlay = new();

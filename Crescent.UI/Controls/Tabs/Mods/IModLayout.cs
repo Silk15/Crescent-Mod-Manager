@@ -7,15 +7,15 @@ namespace Crescent.UI.Controls.Tabs
 {
     public interface IModLayout
     {
-        ModGridType GridType { get; }
-        double EstimatedHeight { get; }
-        Thickness Margin { get; }
+        public ModGridType GridType { get; }
+        public double EstimatedHeight { get; }
+        public Thickness Margin { get; }
 
-        bool CanShowThumbnail(bool hasImage);
+        public bool CanShowThumbnail(bool hasImage);
 
-        Panel GetMod(RenderedMod mod);
-        Panel GetContainer();
+        public Panel GetMod(RenderedMod mod);
+        public Panel GetContainer();
 
-        void ReplaceUpdateControl(RenderedMod mod, Control oldControl, Control newControl);
+        public void ReplaceUpdateControl(RenderedMod mod, Control oldControl, Control newControl);
     }
 }

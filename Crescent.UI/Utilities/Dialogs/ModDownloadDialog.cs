@@ -4,10 +4,12 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform;
 using Crescent.APIs.NexusMods;
 using Crescent.Plugins;
 using Crescent.UI.Controls;
 using Crescent.UI.Queues;
+using Crescent.UI.Windows;
 using Silk.Utilities;
 
 namespace Crescent.UI.Dialogs
@@ -19,20 +21,26 @@ namespace Crescent.UI.Dialogs
         public string nexusId;
         public string targetModName;
         public List<RequirementNode> requirements;
+        
         public bool DownloadSuccess { get; private set; }
 
         public ModDownloadDialog(PluginData pluginData, string modPageUrl, string modName = "")
         {
             this.pluginData = pluginData;
-            this.gameDomain = pluginData.API.Name;
-            this.nexusId = string.Empty;
-            this.targetModName = modName;
-            this.requirements = new();
+            gameDomain = pluginData.API.Name;
+            nexusId = string.Empty;
+            targetModName = modName;
+            requirements = new();
 
             Width = 1;
             Height = 1;
+            Background = Colors.MainGradient;
             WindowDecorations = WindowDecorations.None;
-            ShowInTaskbar = false;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            Owner = Application.MainWindow;
+            Focusable = true;
+            Icon = new WindowIcon(AssetLoader.Open(new Uri(MainWindow.IconUri)));
+            ShowInTaskbar = true;
             Opacity = 0;
 
             Opened += async (_, _) =>
@@ -58,6 +66,14 @@ namespace Crescent.UI.Dialogs
             this.nexusId = nexusId;
             this.targetModName = targetModName;
             this.requirements = requirements;
+            
+            Background = Colors.MainGradient;
+            WindowDecorations = WindowDecorations.None;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            Owner = Application.MainWindow;
+            Focusable = true;
+            Icon = new WindowIcon(AssetLoader.Open(new Uri(MainWindow.IconUri)));
+            ShowInTaskbar = true;
 
             Width = 520;
             SizeToContent = SizeToContent.Height;

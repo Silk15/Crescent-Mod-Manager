@@ -50,7 +50,7 @@ namespace Crescent.UI.Controls.Tabs
             StackPanel modDisplayPanel = GetModDisplayType();
             Children.Add(modDisplayPanel);
             SetColumn(modDisplayPanel, 2);
-            BindEvents();
+            Setup();
         }
 
         public CrescentTextBox SearchBox { get; private set; } = null!;
@@ -59,7 +59,7 @@ namespace Crescent.UI.Controls.Tabs
 
         public string SearchText => SearchBox.Text != null ? SearchBox.Text.ToLower() : string.Empty;
 
-        private void BindEvents()
+        private void Setup()
         {
             FilterComboBox.SelectionChanged += (_, _) =>
             {
@@ -161,7 +161,7 @@ namespace Crescent.UI.Controls.Tabs
             });
 
             actionButtonPanel.Children.Add(GetCheckButton());
-            actionButtonPanel.Children.Add(GetDownloadButton());
+            actionButtonPanel.Children.Add(GetUpdateButton());
             return actionButtonPanel;
         }
 
@@ -227,7 +227,7 @@ namespace Crescent.UI.Controls.Tabs
                 try
                 {
                     checkUpdatesButton.IsEnabled = false;
-                    await ModsIO.CheckAllUpdatesManualAsync(modsTab.pluginData, modsTab.RefreshMod, modsTab.RenderMods);
+                    await ModsIO.CheckUpdatesAsync(modsTab.pluginData, modsTab.RefreshMod, modsTab.RenderMods);
                 }
                 catch (Exception exception)
                 {
@@ -244,34 +244,25 @@ namespace Crescent.UI.Controls.Tabs
             return checkUpdatesButton;
         }
 
-        private CrescentButton GetDownloadButton()
+        private CrescentButton GetUpdateButton()
         {
-            CrescentButton downloadLinkButton = new(ButtonStyle.Translucent)
+            CrescentButton updateAllButton = new(ButtonStyle.Translucent)
             {
-                Content = "Download Mod",
+                Content = "Update All",
                 Padding = new Thickness(12, 0),
                 Height = 35
             };
 
-            downloadLinkButton.onClick += async () =>
+            updateAllButton.onClick += async () =>
             {
-                Window? window = TopLevel.GetTopLevel(modsTab) as Window;
-                if (window == null) return;
-
-                ConfirmationDialog confirmationDialog = new("Download Mod", "Enter the Url");
-                await confirmationDialog.ShowDialog(window);
-
-                string url = confirmationDialog.InputText;
-                if (string.IsNullOrEmpty(url)) return;
-
-                ModDownloadDialog downloadDialog = new(modsTab.pluginData!, url);
-                await downloadDialog.ShowDialog(window);
-
-                if (downloadDialog.DownloadSuccess)
-                    modsTab.Refresh();
+                foreach (ModData modData in modsTab.pluginData.installedMods)
+                {
+                    if (modData.UpdateAvailable) 
+                        await ModsIO.UpdateModAsync(modsTab.pluginData, modData);
+                }
             };
 
-            return downloadLinkButton;
+            return updateAllButton;
         }
 
         private CrescentButton GetDisplayButton()
