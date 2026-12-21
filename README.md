@@ -22,8 +22,6 @@ And that's it. When you start Crescent you'll be able to set staging and executa
 
 > ### AI Disclosure & Information!
 
-> ### AI Disclosure & Information!
-
 > Parts of Crescent Mod Manager were developed with the assistance of AI tools such as:
 >  - *UI code, including the original base*
 >  - *File deployment logic*
